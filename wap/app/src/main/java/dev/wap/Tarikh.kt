@@ -20,6 +20,9 @@ fun Item.tab(hariIni: LocalDate): Tab? {
     }
 }
 
+/** Idea di Tangkap kekal sampai ia disusun di mana-mana page. */
+fun Item.masihDraf(hariIni: LocalDate) = tab(hariIni) == Tab.BelumSusun && siap == null
+
 /** Yang dah siap, terbaru dulu. */
 fun dahSiap(semua: List<Item>): List<Item> = semua.filter { it.siap != null && !it.nota }.sortedWith(compareByDescending<Item> { it.siap }.thenByDescending { it.dibuat })
 

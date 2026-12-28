@@ -18,8 +18,8 @@ android {
         applicationId = "dev.wap" // nama lama kekal: kalau ditukar, phone anggap app lain dan data tak ikut
         minSdk = 29
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.5"
+        versionCode = 8
+        versionName = "0.6"
     }
     signingConfigs {
         create("tetap") {

@@ -56,6 +56,7 @@ import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.UUID
 
 class MainActivity : ComponentActivity() {
     private var hariIni by mutableStateOf(LocalDate.now())
@@ -85,7 +86,7 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         hariIni = LocalDate.now()
         KerjaBackup.auto(application as WapApp)
-        // balik selepas lama: mula dengan ruang kosong, bukan sambung idea lama (idea lama dah ada dalam Belum susun)
+        // balik selepas lama: terus ke Tangkap. Idea yang belum disusun masih ada di situ
         if (tinggal > 0 && SystemClock.elapsedRealtime() - tinggal > 120_000) bukaBaru++
     }
 
@@ -108,6 +109,7 @@ private fun Wap(stor: Stor, hariIni: LocalDate, bukaBaru: Int, ke: Int?, dahKe: 
     var rakaman by rememberSaveable { mutableStateOf<String?>(null) }
     var lihatSiap by rememberSaveable { mutableStateOf(false) }
     var tutupHari by rememberSaveable { mutableStateOf(false) }
+    var papan by rememberSaveable { mutableStateOf<String?>(null) }
     var ulang by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
     val konteks = LocalContext.current
     val fokus = LocalFocusManager.current
@@ -116,8 +118,8 @@ private fun Wap(stor: Stor, hariIni: LocalDate, bukaBaru: Int, ke: Int?, dahKe: 
     val backupGagal = t("Backup automatik tak berjaya. Semak dalam Tetapan.", "Automatic backup failed. Check it in Settings.")
     LaunchedEffect(stor.autoGagal) { if (stor.autoGagal) toast = Toast(backupGagal) }
     LaunchedEffect(toast) { if (toast != null) { delay(6000); toast = null } }
-    LaunchedEffect(bukaBaru) { if (bukaBaru > 0) { skrin = 0; rakaman = null; lihatSiap = false } }
-    LaunchedEffect(ke) { ke?.let { skrin = it; rakaman = null; dibuka = null; lihatSiap = false; if (it == 1) tab = Tab.HariIni; dahKe() } }
+    LaunchedEffect(bukaBaru) { if (bukaBaru > 0 && papan == null) { skrin = 0; rakaman = null; lihatSiap = false } }
+    LaunchedEffect(ke) { ke?.let { skrin = it; rakaman = null; dibuka = null; papan = null; lihatSiap = false; if (it == 1) tab = Tab.HariIni; dahKe() } }
     // transcript yang tertangguh sebab app dimatikan disambung sendiri
     val tertangguh = Enjin.ada && meeting.any { it.status == Status.TUNGGU }
     LifecycleStartEffect(tertangguh) { if (tertangguh) Rakam.sambung(konteks); onStopOrDispose {} }
@@ -130,16 +132,21 @@ private fun Wap(stor: Stor, hariIni: LocalDate, bukaBaru: Int, ke: Int?, dahKe: 
         Box(Modifier.background(c.background).fillMaxSize().safeDrawingPadding()) { SkrinRakaman(dipilih, ayat, semua.orEmpty(), stor) { rakaman = null } }
         return
     }
+    papan?.let { id ->
+        val senarai = semua ?: return
+        SkrinPapan(id, senarai.find { it.id == id }, stor, { toast = it }) { papan = null }
+        return
+    }
     Box((if (skrin == 0) Modifier.kabus(lapKe) else Modifier.background(c.background)).fillMaxSize().safeDrawingPadding()) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 val senarai = semua
                 when {
-                    skrin == 0 -> Tangkap(stor, hariIni, bukaBaru, { toast = it }) { lapKe++ }
+                    skrin == 0 -> Tangkap(stor, hariIni, bukaBaru, false, { toast = it }) { lapKe++ }
                     senarai == null -> Unit // sekejap sahaja, semasa data dibaca
                     skrin == 1 && lihatSiap -> SenaraiSiap(senarai, stor::simpan, { dibuka = it.id }, { toast = it }) { lihatSiap = false }
                     skrin == 1 -> Todo(senarai, ulangan, hariIni, tab, { tab = it }, stor::simpan, { dibuka = it.id }, { bukaUlangan(it) }, { tutupHari = true }, { lihatSiap = true }, { skrin = 2 }) { tetapan = true }
-                    skrin == 2 -> Nota(senarai, meeting, ayat, hariIni, { rakaman = it.id }) { dibuka = it.id }
+                    skrin == 2 -> Nota(stor, senarai, meeting, ayat, hariIni, { rakaman = it.id }, { papan = UUID.randomUUID().toString() }) { if (it.papan) papan = it.id else dibuka = it.id }
                     else -> SkrinMeeting(stor, senarai, ayat) { toast = it }
                 }
                 // di Tangkap, mesej duduk bawah tajuk supaya tak menutup mana-mana butang

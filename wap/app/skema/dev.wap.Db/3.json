@@ -1,0 +1,282 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 3,
+    "identityHash": "6d6134be0df356bb3373bd78a2a63a4e",
+    "entities": [
+      {
+        "tableName": "Item",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `teks` TEXT NOT NULL, `nota` INTEGER NOT NULL, `tarikh` INTEGER, `siap` INTEGER, `dibuat` INTEGER NOT NULL, `ulangan` TEXT, `meeting` TEXT, `papan` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "teks",
+            "columnName": "teks",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nota",
+            "columnName": "nota",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tarikh",
+            "columnName": "tarikh",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "siap",
+            "columnName": "siap",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "dibuat",
+            "columnName": "dibuat",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ulangan",
+            "columnName": "ulangan",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "meeting",
+            "columnName": "meeting",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "papan",
+            "columnName": "papan",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "Ulangan",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `teks` TEXT NOT NULL, `hari` INTEGER NOT NULL, `hb` INTEGER, `akhir` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "teks",
+            "columnName": "teks",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hari",
+            "columnName": "hari",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hb",
+            "columnName": "hb",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "akhir",
+            "columnName": "akhir",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "Meeting",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `tajuk` TEXT NOT NULL, `mula` INTEGER NOT NULL, `tempoh` INTEGER NOT NULL, `status` INTEGER NOT NULL, `dibaca` INTEGER NOT NULL, `bising` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tajuk",
+            "columnName": "tajuk",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mula",
+            "columnName": "mula",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tempoh",
+            "columnName": "tempoh",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dibaca",
+            "columnName": "dibaca",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bising",
+            "columnName": "bising",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "Ayat",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `meeting` TEXT NOT NULL, `mula` INTEGER NOT NULL, `teks` TEXT NOT NULL, `item` TEXT, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "meeting",
+            "columnName": "meeting",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mula",
+            "columnName": "mula",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "teks",
+            "columnName": "teks",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "item",
+            "columnName": "item",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Ayat_meeting",
+            "unique": false,
+            "columnNames": [
+              "meeting"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Ayat_meeting` ON `${TABLE_NAME}` (`meeting`)"
+          }
+        ]
+      },
+      {
+        "tableName": "Garis",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `papan` TEXT NOT NULL, `warna` INTEGER NOT NULL, `tebal` INTEGER NOT NULL, `titik` TEXT NOT NULL, `dibuat` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "papan",
+            "columnName": "papan",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "warna",
+            "columnName": "warna",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tebal",
+            "columnName": "tebal",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "titik",
+            "columnName": "titik",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dibuat",
+            "columnName": "dibuat",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Garis_papan",
+            "unique": false,
+            "columnNames": [
+              "papan"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Garis_papan` ON `${TABLE_NAME}` (`papan`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6d6134be0df356bb3373bd78a2a63a4e')"
+    ]
+  }
+}

@@ -71,16 +71,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -120,22 +120,43 @@ fun Medan(nilai: String, ubah: (String) -> Unit, petunjuk: String, m: Modifier =
         Box { if (nilai.isEmpty()) Text(petunjuk, style = gaya, color = warna.onSurfaceVariant); isi() }
     }
 
+/** Untuk Tangkap: kursor turut dikawal, supaya idea yang dimuat semula disambung di hujung dan bukan di depan. */
 @Composable
-fun Tangkap(stor: Stor, hariIni: LocalDate, bukaBaru: Int, pesan: (Toast?) -> Unit, tutup: (() -> Unit)? = null, lap: () -> Unit) {
+private fun RuangTulis(nilai: TextFieldValue, ubah: (TextFieldValue) -> Unit, petunjuk: String, m: Modifier, gaya: TextStyle) =
+    BasicTextField(nilai, ubah, m.semantics { contentDescription = petunjuk }, textStyle = gaya.copy(color = warna.onSurface), cursorBrush = SolidColor(warna.primary),
+        keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences)) { isi ->
+        Box { if (nilai.text.isEmpty()) Text(petunjuk, style = gaya, color = warna.onSurfaceVariant); isi() }
+    }
+
+/** kunci = dibuka atas lock screen: mula kosong, supaya orang lain tak boleh baca idea yang belum siap. */
+@Composable
+fun Tangkap(stor: Stor, hariIni: LocalDate, bukaBaru: Int, kunci: Boolean, pesan: (Toast?) -> Unit, tutup: (() -> Unit)? = null, lap: () -> Unit) {
     var id by rememberSaveable { mutableStateOf(UUID.randomUUID().toString()) }
     var dibuat by rememberSaveable { mutableStateOf(0L) }
-    var teks by rememberSaveable { mutableStateOf("") }
+    var medan by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
+    val teks = medan.text
     var pilihTarikh by rememberSaveable { mutableStateOf(false) }
     var lama by rememberSaveable { mutableIntStateOf(bukaBaru) }
     val fokus = remember { FocusRequester() }
-    fun kosong() { id = UUID.randomUUID().toString(); dibuat = 0; teks = "" }
-    fun draf() = Item(id, teks.trim(), dibuat = dibuat)
+    val skop = rememberCoroutineScope()
+    fun kosong() { if (stor.draf == id) stor.draf = null; id = UUID.randomUUID().toString(); dibuat = 0; medan = TextFieldValue() }
+    fun draf() = Item(id, medan.text.trim(), dibuat = dibuat)
+    fun muat(i: Item) { id = i.id; dibuat = i.dibuat; medan = TextFieldValue(i.teks, TextRange(i.teks.length)) }
 
-    LaunchedEffect(bukaBaru) { if (bukaBaru != lama) { lama = bukaBaru; kosong() }; fokus.requestFocus() }
+    LaunchedEffect(bukaBaru) { if (bukaBaru != lama) { lama = bukaBaru; if (kunci) kosong() }; fokus.requestFocus() }
 
-    fun tulis(baru: String) {
-        teks = baru; pesan(null)
-        if (baru.isBlank()) stor.buang(draf()) else { if (dibuat == 0L) dibuat = System.currentTimeMillis(); stor.simpan(draf()) }
+    fun tulis(baru: TextFieldValue) {
+        val sama = baru.text == medan.text
+        medan = baru
+        if (sama) return // kursor sahaja yang bergerak
+        pesan(null)
+        if (baru.text.isBlank()) { stor.buang(draf()); if (stor.draf == id) stor.draf = null }
+        else {
+            if (dibuat == 0L) dibuat = System.currentTimeMillis()
+            // idea dari lock screen tak menggantikan draf yang kau tinggalkan dalam app
+            if (!kunci || stor.draf == null) stor.draf = id
+            stor.simpan(draf())
+        }
     }
     val c = LocalContext.current
     val takDengar = t("Tak dapat tangkap apa-apa. Cuba lagi atau taip.", "Couldn't catch anything. Try again or type it.")
@@ -143,11 +164,20 @@ fun Tangkap(stor: Stor, hariIni: LocalDate, bukaBaru: Int, pesan: (Toast?) -> Un
     val pasangDulu = t("Pasang fail transcript dulu, di halaman Meeting", "Install the transcript file first, on the Meeting page")
     val unlockDulu = t("Unlock dan buka Kejap sekali untuk benarkan mic", "Unlock and open Kejap once to allow the microphone")
     DisposableEffect(Unit) {
-        val p: (String) -> Unit = { if (it.isEmpty()) pesan(Toast(takDengar)) else tulis((teks.trimEnd() + " " + it).trim()) }
+        val p: (String) -> Unit = { if (it.isEmpty()) pesan(Toast(takDengar)) else (medan.text.trimEnd() + " " + it).trim().let { s -> tulis(TextFieldValue(s, TextRange(s.length))) } }
         Suara.penerima = p
         onDispose { if (Suara.penerima === p) Suara.penerima = null; Suara.henti() }
     }
-    LifecycleStartEffect(Unit) { onStopOrDispose { Suara.henti() } }
+    // Baca semula setiap kali skrin muncul: draf yang sama boleh diubah dari widget, atau disusun di page lain
+    LifecycleStartEffect(kunci) {
+        val awal = medan.text
+        if (!kunci) skop.launch {
+            val d = stor.bacaDraf()
+            if (medan.text != awal) return@launch // dah mula menaip sebelum sempat dibaca
+            if (d == null) { if (awal.isNotEmpty()) kosong() } else if (d.id != id || d.teks != awal.trim()) muat(d)
+        }
+        onStopOrDispose { Suara.henti() }
+    }
     val cakap = denganMic({ pesan(Toast(perluMic)) }) { Suara.mula(c.applicationContext as WapApp) }
 
     val tulisDulu = t("Tulis sesuatu dulu", "Write something first")
@@ -155,7 +185,7 @@ fun Tangkap(stor: Stor, hariIni: LocalDate, bukaBaru: Int, pesan: (Toast?) -> Un
     fun letak(mesej: String, ubah: (Item) -> Item) {
         if (teks.isBlank()) { pesan(Toast(tulisDulu)); fokus.requestFocus(); return }
         stor.simpan(ubah(masukBelum)); kosong(); lap()
-        pesan(Toast(mesej) { stor.simpan(masukBelum) })
+        pesan(Toast(mesej) { stor.simpan(masukBelum); if (medan.text.isBlank()) { stor.draf = masukBelum.id; muat(masukBelum) } })
         fokus.requestFocus()
     }
     val mHari = t("Masuk Hari ini", "Added to Today"); val mEsok = t("Masuk Esok", "Added to Tomorrow"); val mNota = t("Disimpan dalam Nota", "Saved in Notes")
@@ -163,12 +193,13 @@ fun Tangkap(stor: Stor, hariIni: LocalDate, bukaBaru: Int, pesan: (Toast?) -> Un
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
         Tajuk(t("Tangkap", "Capture")) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (teks.isNotBlank()) Text(t("Dah disimpan", "Saved"), color = warna.onSurfaceVariant, style = huruf.bodyMedium)
+                val disimpan = t("Idea tadi ada dalam Belum susun", "Your last idea is in Unsorted")
+                if (teks.isNotBlank()) TextButton({ kosong(); pesan(Toast(disimpan)); fokus.requestFocus() }) { Text(t("Idea baru", "New idea"), color = warna.onSurface, textDecoration = TextDecoration.Underline) }
                 tutup?.let { TextButton(it) { Text(t("Tutup", "Close"), color = warna.onSurface, textDecoration = TextDecoration.Underline) } }
             }
         }
-        Medan(teks, ::tulis, t("Apa yang ada dalam kepala?", "What's on your mind?"), Modifier.weight(1f).fillMaxWidth().focusRequester(fokus),
-            TextStyle(fontFamily = Shantell, fontWeight = FontWeight.SemiBold, fontSize = 29.sp, lineHeight = 1.35.em))
+        RuangTulis(medan, ::tulis, t("Apa yang ada dalam kepala?", "What's on your mind?"), Modifier.weight(1f).fillMaxWidth().focusRequester(fokus),
+            tulisan(stor.font).gaya)
         if (Suara.merakam) {
             Gelombang(Suara.aras, 36)
             Text(if (Suara.jauh) t("Suara kau tenggelam. Dekatkan phone ke mulut.", "Your voice is getting lost. Bring the phone closer.") else t("Kejap tengah dengar", "Kejap is listening"),
@@ -316,7 +347,7 @@ private fun Baris(i: Item, kecil: String?, keEsok: (() -> Unit)?, buka: () -> Un
 }
 
 @Composable
-fun Nota(semua: List<Item>, meeting: List<Meeting>, ayat: List<Ayat>, hariIni: LocalDate, bukaMeeting: (Meeting) -> Unit, buka: (Item) -> Unit) {
+fun Nota(stor: Stor, semua: List<Item>, meeting: List<Meeting>, ayat: List<Ayat>, hariIni: LocalDate, bukaMeeting: (Meeting) -> Unit, papanBaru: () -> Unit, buka: (Item) -> Unit) {
     var cari by rememberSaveable { mutableStateOf("") }
     val q = cari.trim()
     val senarai = remember(semua, meeting, ayat, q) {
@@ -325,7 +356,7 @@ fun Nota(semua: List<Item>, meeting: List<Meeting>, ayat: List<Ayat>, hariIni: L
             .sortedByDescending { if (it is Meeting) it.mula else (it as Item).dibuat }
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
-        Tajuk(t("Nota", "Notes"))
+        Tajuk(t("Nota", "Notes")) { Pautan(t("Whiteboard baru", "New whiteboard"), papanBaru) }
         Medan(cari, { cari = it }, t("Cari nota, to-do dan meeting", "Search notes, to-dos and meetings"), Modifier.fillMaxWidth().padding(bottom = 12.dp).kotak(), satuBaris = true)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 84.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (senarai.isEmpty()) item {
@@ -335,6 +366,7 @@ fun Nota(semua: List<Item>, meeting: List<Meeting>, ayat: List<Ayat>, hariIni: L
             items(senarai, { if (it is Meeting) it.id else (it as Item).id }) { x ->
                 val (tajuk, masa) = if (x is Meeting) x.tajuk to x.mula else (x as Item).teks to x.dibuat
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(warna.surfaceContainerHigh).clickable { if (x is Meeting) bukaMeeting(x) else buka(x as Item) }.padding(14.dp)) {
+                    if (x is Item && x.papan) GambarPapan(stor, x.id)
                     Text(tajuk, color = warna.onSurface, style = huruf.titleMedium, maxLines = 4, overflow = TextOverflow.Ellipsis)
                     val hari = Instant.ofEpochMilli(masa).atZone(ZoneId.systemDefault()).toLocalDate().penuh(Bahasa.current)
                     Text(if (x is Meeting) hari + ". " + t("Rakaman ", "Recording ") + jamMinit(x.tempoh) + (if (x.status == Status.TUNGGU) t(". Transcript belum siap", ". Transcript in progress") else "") else tempat((x as Item), hariIni) + hari, color = warna.onSurfaceVariant, style = huruf.bodySmall)
@@ -347,6 +379,7 @@ fun Nota(semua: List<Item>, meeting: List<Meeting>, ayat: List<Ayat>, hariIni: L
 /** Di mana benda ni duduk, supaya hasil carian boleh dibezakan. Nota biasa tak perlu label. */
 @Composable
 private fun tempat(i: Item, hariIni: LocalDate): String = when {
+    i.papan -> "Whiteboard. "
     i.nota -> ""
     i.siap != null -> t("Dah siap. Ditulis ", "Done. Written ")
     else -> when (i.tab(hariIni)) { Tab.HariIni -> t("Hari ini. ", "Today. "); Tab.Esok -> t("Esok. ", "Tomorrow. "); Tab.Nanti -> LocalDate.ofEpochDay(i.tarikh!!).penuh(Bahasa.current) + ". "; else -> t("Belum susun. ", "Unsorted. ") } + t("Ditulis ", "Written ")

@@ -27,6 +27,11 @@ class TarikhTest {
         assertNull(todo(null, siap = hari).tab(hari.plusDays(1)))
     }
 
+    @Test fun drafKekalSampaiDisusun() {
+        assertEquals(true, todo(null).masihDraf(hari))
+        listOf(todo(hari), todo(hari.plusDays(9)), todo(null, siap = hari), todo(null).copy(nota = true)).forEach { assertEquals("$it", false, it.masihDraf(hari)) }
+    }
+
     @Test fun notaBukanTodo() = assertNull(todo(hari).copy(nota = true).tab(hari))
 
     @Test fun pilihanPantas() {

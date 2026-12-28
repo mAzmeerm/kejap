@@ -1,5 +1,6 @@
 package dev.wap
 
+import android.app.KeyguardManager
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -26,12 +27,14 @@ import java.time.LocalDate
 class TangkapActivity : ComponentActivity() {
     private var bukaBaru by mutableIntStateOf(0)
     private var hariIni by mutableStateOf(LocalDate.now())
+    private var kunci by mutableStateOf(false)
     private var pernahFokus = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val stor = (application as WapApp).stor
+        kunci = getSystemService(KeyguardManager::class.java).isKeyguardLocked
         if (!stor.kad) setShowWhenLocked(false)
         setContent {
             CompositionLocalProvider(Bahasa provides stor.bahasa) {
@@ -40,7 +43,7 @@ class TangkapActivity : ComponentActivity() {
                     var lapKe by remember { mutableIntStateOf(0) }
                     LaunchedEffect(toast) { if (toast != null) { delay(6000); toast = null } }
                     Box(Modifier.kabus(lapKe).fillMaxSize().safeDrawingPadding()) {
-                        Tangkap(stor, hariIni, bukaBaru, { toast = it }, ::finish) { lapKe++ }
+                        Tangkap(stor, hariIni, bukaBaru, kunci, { toast = it }, ::finish) { lapKe++ }
                         toast?.let { Pesanan(it, Modifier.align(Alignment.TopCenter).padding(top = 58.dp)) { toast = null } }
                     }
                 }

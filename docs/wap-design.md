@@ -2,7 +2,7 @@
 
 Nama Kejap dipilih sebab ia bermaksud sebentar dan juga kelip mata. Ikonnya mentol yang kenyit mata, dan mata yang kenyit ialah tanda siap. Nama lama "Wap" masih ada dalam folder, fail ni dan id app (`dev.wap`). Jangan tukar id app, sebab data tak akan ikut.
 
-27 Disember 2026. Status: kelima-lima langkah dah dibina (versi 0.5). Langkah 4 dan 5 belum diuji di phone sebenar.
+28 Disember 2026. Status: versi 0.6. Kelima-lima langkah asal siap dalam 0.5. Langkah 4 dan 5 belum diuji di phone sebenar.
 
 ## Tujuan
 
@@ -41,13 +41,14 @@ Ikut [prototype](../prototype/index.html): Tangkap, To-do (Hari ini, Esok, Nanti
 
 ## Peraturan data
 
-1. Setiap huruf disimpan masa kau menaip. Tutup app atau bateri habis tak buang idea.
+1. Setiap huruf disimpan masa kau menaip. Tutup app atau bateri habis tak buang idea. Idea kekal di Tangkap sampai kau susun atau tekan **Idea baru**.
 2. **Hari ini** = to-do belum siap yang tarikhnya hari ini atau sebelumnya. Yang tertinggal terus dibawa, tanpa warna merah atau kiraan lewat.
 3. **Esok** jadi **Hari ini** ikut tarikh sebenar. Tak bergantung pada app terbuka tengah malam.
 4. To-do berulang tak bertindih dalam Hari ini. Kalau tertinggal tiga Selasa, ia tetap satu, bukan tiga. Ulangan harian boleh ada satu untuk hari ini dan satu untuk esok.
 5. Ulangan 31 hari bulan guna hari terakhir untuk bulan yang pendek.
 6. Buang dan lepaskan boleh di-undo. To-do yang siap hilang dari senarai bila hari bertukar, tapi kekal dalam **Dah siap** dan boleh dikembalikan.
-7. Atas lock screen, cuma idea yang sedang ditulis kelihatan. To-do hari ini hanya keluar kalau kau hidupkan. Nota tak pernah keluar.
+7. Atas lock screen, cuma idea yang sedang ditulis kelihatan. To-do hari ini hanya keluar kalau kau hidupkan. Nota tak pernah keluar. Kalau dibuka semasa phone berkunci, Tangkap bermula kosong supaya draf kau tak dibaca orang.
+8. Whiteboard ialah nota. Setiap garisan disimpan sebaik jari diangkat, dan yang kosong tak disimpan. Bila whiteboard dibuang, garisannya dibersihkan masa app dibuka semula, supaya Undo berfungsi.
 
 ## Teknikal
 
@@ -60,16 +61,17 @@ Ikut [prototype](../prototype/index.html): Tangkap, To-do (Hari ini, Esok, Nanti
 - Transcript guna Tiny-Malaysian-STT v6 dengan sherpa-onnx. Audio dipotong pada saat paling senyap, tanpa pengesan suara, sebab ujian tunjuk pengesan buang suara perlahan. Bahagian terbesar model (28 MB) dihantar sebagai fail berasingan, `kejap-transcript.zip`, dan dipasang sekali dari halaman Meeting. APK jadi 17 MB, supaya kedua-duanya bawah had 30 MB untuk dihantar ke phone. Model tak dikecilkan: ujian tunjuk saiz yang muat dalam satu fail menaikkan kadar salah dari 15% ke lebih 90%.
 - Semasa merakam, audio mentah turut disimpan (115 MB sejam) untuk transcript. Ia dipadam bila transcript siap. Kalau app dimatikan, transcript disambung bila app dibuka semula.
 - Cakap idea guna enjin yang sama, had 2 minit, dan audionya tak disimpan. Ada bar suara, dan amaran bila suara tenggelam dalam bunyi sekeliling.
-- Fail backup ialah zip (data JSON dan audio), tak dikunci dengan kata laluan. Pulihkan cuma menambah, tak pernah menimpa.
+- Fail backup ialah zip (data JSON dan audio), tak dikunci dengan kata laluan. Pulihkan cuma menambah, tak pernah menimpa. Versi 2 ada whiteboard, dan backup versi 1 masih boleh dipulihkan.
 
 ### Jadual
 
 | Jadual | Isi |
 |---|---|
-| `item` | teks, jenis (to-do/nota), tarikh (kosong = Belum susun), masa siap, ulangan, meeting, masa dibuat |
+| `item` | teks, jenis (to-do/nota), tarikh (kosong = Belum susun), masa siap, ulangan, meeting, masa dibuat, whiteboard atau tak |
 | `ulangan` | teks, hari dalam minggu atau hari bulan, tarikh terakhir dijana |
 | `meeting` | masa mula, tempoh, fail audio, status |
 | `ayat` | meeting, saat mula, teks, to-do yang dibuat daripadanya |
+| `garis` | whiteboard, nombor warna, ketebalan, titik, masa dibuat |
 
 ### Kunci app
 

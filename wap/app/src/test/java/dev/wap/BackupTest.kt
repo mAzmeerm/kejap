@@ -15,7 +15,9 @@ class BackupTest {
     private val m = Meeting(tajuk = "Meeting \"A\"", tempoh = 5000, status = Status.SIAP, bising = true)
     private val u = Ulangan(teks = "sewa", hb = 31, akhir = 20000)
     private val i = Item(teks = "baris 1\nbaris 2 🐱", tarikh = 20001, siap = 20002, ulangan = u.id, meeting = m.id)
-    private val isi = Isi(listOf(i, Item(teks = "nota", nota = true)), listOf(u, Ulangan(teks = "x", hari = 3, akhir = -5)), listOf(m), listOf(Ayat(meeting = m.id, mula = 1200, teks = "okay", item = i.id)))
+    private val p = Item(teks = "Rak", nota = true, papan = true)
+    private val g = Garis(papan = p.id, warna = 4, tebal = 1, titik = "10,20 -30,45", dibuat = 7)
+    private val isi = Isi(listOf(i, Item(teks = "nota", nota = true), p), listOf(u, Ulangan(teks = "x", hari = 3, akhir = -5)), listOf(m), listOf(Ayat(meeting = m.id, mula = 1200, teks = "okay", item = i.id)), listOf(g))
 
     private fun zip(x: Isi, dari: File) = ByteArrayOutputStream().also { o -> tulisBackup(x, { File(dari, "$it.aac") }, o) }.toByteArray()
 
@@ -51,4 +53,14 @@ class BackupTest {
     }
 
     @Test fun transcriptBelumSiapDitandaGagal() = assertEquals(Status.GAGAL, isiDariJson(isi.copy(meeting = listOf(m.copy(status = Status.TUNGGU))).keJson()).meeting[0].status)
+
+    @Test fun backupSebelumWhiteboardMasihBolehDipulihkan() {
+        val lama = org.json.JSONObject(isi.copy(item = listOf(i), garis = emptyList()).keJson()).put("versi", 1)
+        lama.remove("garis"); lama.getJSONArray("item").getJSONObject(0).remove("papan")
+        assertEquals(isi.copy(item = listOf(i), garis = emptyList()), isiDariJson(lama.toString()))
+    }
+
+    @Test fun garisRosakDitolak() = listOf(g.copy(warna = 5), g.copy(tebal = -1), g.copy(titik = "1,x"), g.copy(titik = ""), g.copy(papan = "../x")).forEach {
+        assertThrows("$it", IllegalArgumentException::class.java) { isiDariJson(isi.copy(garis = listOf(it)).keJson()) }
+    }
 }

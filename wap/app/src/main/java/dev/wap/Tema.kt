@@ -24,6 +24,19 @@ val Jalur = Color(0xFFFFD9BD)
 val Onest = FontFamily(Font(R.font.onest_400, FontWeight.W400), Font(R.font.onest_500, FontWeight.W500), Font(R.font.onest_600, FontWeight.W600), Font(R.font.onest_700, FontWeight.W700), Font(R.font.onest_800, FontWeight.W800))
 val Shantell = FontFamily(Font(R.font.shantell_600, FontWeight.W600))
 
+/** Font yang boleh dipilih untuk ruang menulis. Saiz dilaras supaya semuanya nampak sama besar. */
+class Tulisan(val kunci: String, val nama: String, keluarga: FontFamily, berat: FontWeight, saiz: Int) {
+    val gaya = TextStyle(fontFamily = keluarga, fontWeight = berat, fontSize = saiz.sp, lineHeight = 1.45.em)
+}
+val TULISAN = listOf(
+    Tulisan("onest", "Onest", Onest, FontWeight.W500, 20),
+    Tulisan("nunito", "Nunito", FontFamily(Font(R.font.nunito_600, FontWeight.W600)), FontWeight.W600, 21),
+    Tulisan("patrick", "Patrick Hand", FontFamily(Font(R.font.patrick_400, FontWeight.W400)), FontWeight.W400, 24),
+    Tulisan("lora", "Lora", FontFamily(Font(R.font.lora_500, FontWeight.W500)), FontWeight.W500, 20),
+    Tulisan("shantell", "Shantell Sans", Shantell, FontWeight.W600, 22),
+)
+fun tulisan(kunci: String) = TULISAN.find { it.kunci == kunci } ?: TULISAN[0]
+
 val Bahasa = compositionLocalOf { "ms" }
 
 @Composable

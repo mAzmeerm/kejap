@@ -25,11 +25,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -112,6 +116,7 @@ fun SheetTetapan(stor: Stor, tutup: () -> Unit) {
             Segmen("Bahasa Melayu", stor.bahasa == "ms") { stor.bahasa = "ms" }
             Segmen("English", stor.bahasa == "en") { stor.bahasa = "en" }
         }
+        PilihTulisan(stor)
         Suis(t("Tunjuk Kejap di lock screen", "Show Kejap on lock screen"), stor.kad) { if (it) hidupkan() else stor.kad = false }
         when {
             !stor.kad -> Kecil(t("Kau perlu unlock phone sebelum menulis.", "You need to unlock the phone before writing."))
@@ -134,6 +139,22 @@ fun SheetTetapan(stor: Stor, tutup: () -> Unit) {
             if (pilihMasa) PilihMasa(stor.ingatPada, { pilihMasa = false }) { stor.ingatPada = it; pilihMasa = false }
         }
         BahagianBackup(stor)
+    }
+}
+
+/** Setiap pilihan ditulis dalam font dan saiznya sendiri, jadi kau nampak hasilnya sebelum memilih. */
+@Composable
+private fun PilihTulisan(stor: Stor) {
+    val w = MaterialTheme.colorScheme
+    Text(t("Tulisan di Tangkap", "Writing font in Capture"), Modifier.padding(bottom = 6.dp), w.onSurface, style = MaterialTheme.typography.titleMedium)
+    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(14.dp)).background(w.surfaceContainerHigh).selectableGroup()) {
+        TULISAN.forEach { f ->
+            val ini = stor.font == f.kunci
+            Row(Modifier.fillMaxWidth().selectable(ini, role = Role.RadioButton) { stor.font = f.kunci }.heightIn(min = 52.dp).padding(horizontal = 14.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                Text(f.nama, Modifier.weight(1f), w.onSurface, style = f.gaya)
+                RadioButton(ini, null, colors = RadioButtonDefaults.colors(w.primary, w.outline))
+            }
+        }
     }
 }
 

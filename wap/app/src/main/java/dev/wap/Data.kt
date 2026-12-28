@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.room.AutoMigration
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Delete
@@ -40,7 +41,12 @@ data class Item(
     val dibuat: Long = System.currentTimeMillis(),
     val ulangan: String? = null,
     val meeting: String? = null,
+    @ColumnInfo(defaultValue = "0") val papan: Boolean = false,
 )
+
+/** Satu garisan dalam whiteboard. papan ialah id Item. warna dan tebal ialah nombor pilihan, supaya dakwat ikut mod cerah dan gelap. */
+@Entity(indices = [Index("papan")])
+data class Garis(@PrimaryKey val id: String = UUID.randomUUID().toString(), val papan: String, val warna: Int, val tebal: Int, val titik: String, val dibuat: Long = System.currentTimeMillis())
 
 /** hari: bit 0 = Isnin sampai bit 6 = Ahad. hb: 1 hingga 31, dan bila diisi ia mengatasi hari. akhir: hari terakhir yang dah dijana. */
 @Entity
@@ -63,6 +69,7 @@ data class Ayat(@PrimaryKey val id: String = UUID.randomUUID().toString(), val m
 interface ItemDao {
     @Query("SELECT * FROM Item ORDER BY dibuat DESC") fun semua(): Flow<List<Item>>
     @Query("SELECT * FROM Item") fun kini(): List<Item>
+    @Query("SELECT * FROM Item WHERE id = :id") fun item(id: String): Item?
     @Upsert fun simpan(item: Item)
     @Delete fun buang(item: Item)
 
@@ -88,14 +95,21 @@ interface ItemDao {
     @Query("SELECT * FROM Ayat") fun ayatKini(): List<Ayat>
     @Upsert fun simpan(a: Ayat)
 
+    @Query("SELECT * FROM Garis WHERE papan = :papan ORDER BY dibuat") fun garis(papan: String): List<Garis>
+    @Query("SELECT * FROM Garis WHERE papan IN (SELECT id FROM Item) ORDER BY dibuat") fun garisKini(): List<Garis>
+    @Upsert fun simpan(g: Garis)
+    @Delete fun buang(g: Garis)
+    @Query("DELETE FROM Garis WHERE papan NOT IN (SELECT id FROM Item)") fun buangGarisYatim()
+
     // pulihkan: yang dah ada dalam phone tak pernah ditimpa
     @Insert(onConflict = OnConflictStrategy.IGNORE) fun tambahItem(x: List<Item>): List<Long>
     @Insert(onConflict = OnConflictStrategy.IGNORE) fun tambahUlangan(x: List<Ulangan>): List<Long>
     @Insert(onConflict = OnConflictStrategy.IGNORE) fun tambahMeeting(x: List<Meeting>): List<Long>
     @Insert(onConflict = OnConflictStrategy.IGNORE) fun tambahAyat(x: List<Ayat>): List<Long>
+    @Insert(onConflict = OnConflictStrategy.IGNORE) fun tambahGaris(x: List<Garis>): List<Long>
 }
 
-@Database(entities = [Item::class, Ulangan::class, Meeting::class, Ayat::class], version = 2, autoMigrations = [AutoMigration(1, 2)])
+@Database(entities = [Item::class, Ulangan::class, Meeting::class, Ayat::class, Garis::class], version = 3, autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3)])
 abstract class Db : RoomDatabase() { abstract fun item(): ItemDao }
 
 class Stor(c: Context) {
@@ -116,6 +130,20 @@ class Stor(c: Context) {
     /** Salinan ulangan yang dipindah ke esok boleh bertindih dengan salinan esok, jadi semak semula. */
     fun simpan(item: Item) { giliran.launch { dao.simpan(item); if (item.ulangan != null) janaUlangan(LocalDate.now()) } }
     fun buang(item: Item) { giliran.launch { dao.buang(item) } }
+
+    /** Id idea yang sedang ditulis di Tangkap. Teksnya sendiri ada dalam Item. */
+    var draf: String?
+        get() = prefs.getString("draf", null)
+        set(v) { prefs.edit().putString("draf", v).apply() }
+    /** Lalu baris gilir yang sama, supaya huruf terakhir dah ditulis sebelum dibaca. null kalau idea dah disusun atau dibuang. */
+    suspend fun bacaDraf(): Item? = withContext(satu) { draf?.let(dao::item)?.takeIf { it.masihDraf(LocalDate.now()) } }
+
+    suspend fun garis(papan: String) = withContext(satu) { dao.garis(papan) }
+    /** Whiteboard dicipta bersama garisan pertama, jadi yang kosong tak pernah tertinggal. */
+    fun simpanGaris(papan: Item, g: Garis) { giliran.launch { db.runInTransaction { dao.simpan(papan); dao.simpan(g) } } }
+    fun buangGaris(g: Garis) { giliran.launch { dao.buang(g) } }
+    /** Garisan ditinggalkan bila whiteboard dibuang, supaya Undo berfungsi. Panggil masa app baru dibuka sahaja. */
+    fun kemasGaris() { giliran.launch { dao.buangGarisYatim() } }
 
     fun audio(id: String) = File(folder, "$id.aac")
     /** Audio mentah untuk transcript. Dipadam bila transcript siap. */
@@ -138,11 +166,15 @@ class Stor(c: Context) {
     fun buangUlangan(u: Ulangan, hari: LocalDate) { giliran.launch { db.runInTransaction { dao.buangAkanDatang(u.id, hari.toEpochDay()); dao.buang(u) } } }
 
     fun cubaSemula(id: String) { giliran.launch { dao.status(id, Status.TUNGGU) } }
-    suspend fun isi() = withContext(satu) { Isi(dao.kini(), dao.ulanganKini(), dao.meetingKini(), dao.ayatKini()) }
+    suspend fun isi() = withContext(satu) { Isi(dao.kini(), dao.ulanganKini(), dao.meetingKini(), dao.ayatKini(), dao.garisKini()) }
     /** Pulangkan bilangan to-do dan nota baru. */
     fun tambah(x: Isi): Int {
         var n = 0
-        db.runInTransaction { n = dao.tambahItem(x.item).count { it >= 0 }; dao.tambahUlangan(x.ulangan); n += dao.tambahMeeting(x.meeting).count { it >= 0 }; dao.tambahAyat(x.ayat) }
+        db.runInTransaction {
+            val baru = x.item.zip(dao.tambahItem(x.item)).filter { it.second >= 0 }.map { it.first.id }.toSet()
+            n = baru.size; dao.tambahUlangan(x.ulangan); n += dao.tambahMeeting(x.meeting).count { it >= 0 }; dao.tambahAyat(x.ayat)
+            dao.tambahGaris(x.garis.filter { it.papan in baru }) // whiteboard yang dah ada tak dapat balik garisan yang kau dah padam
+        }
         return n
     }
     fun tajuk(id: String, tajuk: String) { giliran.launch { dao.tajuk(id, tajuk) } }
@@ -181,6 +213,12 @@ class Stor(c: Context) {
     var ingat: Boolean
         get() = ingatState
         set(v) { ingatState = v; prefs.edit().putBoolean("ingat", v).apply(); bilaTukar() }
+
+    /** Font ruang menulis di Tangkap: kunci dalam TULISAN. */
+    private var fontState by mutableStateOf(prefs.getString("font", "onest")!!)
+    var font: String
+        get() = fontState
+        set(v) { fontState = v; prefs.edit().putString("font", v).apply() }
 
     /** Minit dari tengah malam. */
     private var ingatPadaState by mutableStateOf(prefs.getInt("ingatPada", 8 * 60))
@@ -231,6 +269,7 @@ class WapApp : Application() {
         Enjin.semak(this)
         stor.bilaTukar = { segarKad(); KejapWidget.segar(this) }
         skop.launch(Dispatchers.IO) { stor.baikiMeeting() }
+        stor.kemasGaris()
         // draf yang sedang ditaip tak ubah kad, jadi jangan pasang semula pada setiap huruf
         skop.launch { stor.semua.distinctUntilChanged { a, b -> todoKad(a, LocalDate.now()) == todoKad(b, LocalDate.now()) }.collect { pasangKad(this@WapApp, stor, it) } }
         jadual(this, stor)
