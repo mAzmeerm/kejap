@@ -271,7 +271,7 @@ class WapApp : Application() {
         skop.launch(Dispatchers.IO) { stor.baikiMeeting() }
         stor.kemasGaris()
         // draf yang sedang ditaip tak ubah kad, jadi jangan pasang semula pada setiap huruf
-        skop.launch { stor.semua.distinctUntilChanged { a, b -> todoKad(a, LocalDate.now()) == todoKad(b, LocalDate.now()) }.collect { pasangKad(this@WapApp, stor, it) } }
+        skop.launch { stor.semua.distinctUntilChanged { a, b -> todoKad(a, LocalDate.now()) == todoKad(b, LocalDate.now()) && mukaKad(a, LocalDate.now()) == mukaKad(b, LocalDate.now()) }.collect { pasangKad(this@WapApp, stor, it) } }
         jadual(this, stor)
         jadualBackup(this, stor.folderBackup != null)
     }

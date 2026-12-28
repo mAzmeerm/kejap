@@ -2,7 +2,7 @@
 
 Nama Kejap dipilih sebab ia bermaksud sebentar dan juga kelip mata. Ikonnya mentol yang kenyit mata, dan mata yang kenyit ialah tanda siap. Nama lama "Wap" masih ada dalam folder, fail ni dan id app (`dev.wap`). Jangan tukar id app, sebab data tak akan ikut.
 
-28 Disember 2026. Status: versi 0.6. Kelima-lima langkah asal siap dalam 0.5. Langkah 4 dan 5 belum diuji di phone sebenar.
+28 Disember 2026. Status: versi 0.7. Kelima-lima langkah asal siap dalam 0.5. Langkah 4 dan 5 belum diuji di phone sebenar.
 
 ## Tujuan
 
@@ -56,7 +56,7 @@ Ikut [prototype](../prototype/index.html): Tangkap, To-do (Hari ini, Esok, Nanti
 - **Tiada izin internet.** Android sendiri halang app hantar data keluar.
 - Backup automatik Android ke Google dimatikan, sebab ia hantar data ke cloud. Jadi fail backup kau satu-satunya salinan.
 - Backup automatik (pilihan): setiap hari ke satu folder pilihan kau, tiga yang terbaru disimpan, dan dilangkau kalau tiada perubahan. Setiap pemasangan app cuma buang failnya sendiri, supaya app yang baru dipasang semula tak memadam backup lama. Folder tu masih dalam phone, jadi ia tak melindungi kalau phone hilang.
-- Kad lock screen dipasang semula selepas phone restart.
+- Kad lock screen dipasang semula selepas phone restart. Muka mentol: tidur (tiada to-do hari ini), kenyit (ada yang belum siap), gembira (semua siap). Ia hanya berubah kalau "Tunjuk to-do hari ini sekali" dihidupkan, sebab muka pun membocorkan keadaan to-do. Kad penuh ada panel warna sendiri, sebab Android 12 ke atas tak benarkan app warnakan seluruh kad. Tajuk dan teks biasa tetap diisi sebagai sandaran.
 - Audio meeting disimpan sebagai AAC mono, lebih kurang 20 MB sejam. Rakaman yang terputus masih boleh dimainkan sampai saat ia terputus.
 - Transcript guna Tiny-Malaysian-STT v6 dengan sherpa-onnx. Audio dipotong pada saat paling senyap, tanpa pengesan suara, sebab ujian tunjuk pengesan buang suara perlahan. Bahagian terbesar model (28 MB) dihantar sebagai fail berasingan, `kejap-transcript.zip`, dan dipasang sekali dari halaman Meeting. APK jadi 17 MB, supaya kedua-duanya bawah had 30 MB untuk dihantar ke phone. Model tak dikecilkan: ujian tunjuk saiz yang muat dalam satu fail menaikkan kadar salah dari 15% ke lebih 90%.
 - Semasa merakam, audio mentah turut disimpan (115 MB sejam) untuk transcript. Ia dipadam bila transcript siap. Kalau app dimatikan, transcript disambung bila app dibuka semula.

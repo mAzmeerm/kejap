@@ -142,7 +142,7 @@ private fun Wap(stor: Stor, hariIni: LocalDate, bukaBaru: Int, ke: Int?, dahKe: 
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 val senarai = semua
                 when {
-                    skrin == 0 -> Tangkap(stor, hariIni, bukaBaru, false, { toast = it }) { lapKe++ }
+                    skrin == 0 -> Tangkap(stor, hariIni, bukaBaru, false, 0, { toast = it }) { lapKe++ }
                     senarai == null -> Unit // sekejap sahaja, semasa data dibaca
                     skrin == 1 && lihatSiap -> SenaraiSiap(senarai, stor::simpan, { dibuka = it.id }, { toast = it }) { lihatSiap = false }
                     skrin == 1 -> Todo(senarai, ulangan, hariIni, tab, { tab = it }, stor::simpan, { dibuka = it.id }, { bukaUlangan(it) }, { tutupHari = true }, { lihatSiap = true }, { skrin = 2 }) { tetapan = true }

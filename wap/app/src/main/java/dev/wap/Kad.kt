@@ -25,10 +25,20 @@ import java.time.ZoneId
 private const val SALURAN = "kad"
 private const val ID_KAD = 1
 private const val INGAT = "ingat"
+/** Buka Tangkap dan terus dengar. */
+const val CAKAP = "cakap"
 
 /** Hanya to-do hari ini yang belum siap. Nota, Esok dan Belum susun tak boleh keluar di lock screen. */
 fun todoKad(semua: List<Item>, hariIni: LocalDate): List<String> =
     semua.filter { it.siap == null && it.tab(hariIni) == Tab.HariIni }.sortedBy { it.dibuat }.map { it.teks.lineSequence().first() }
+
+enum class Muka(val gambar: Int) { Tidur(R.drawable.muka_tidur), Kenyit(R.drawable.muka_kenyit), Gembira(R.drawable.muka_gembira) }
+
+/** Tidur = tiada to-do hari ini, Kenyit = ada yang belum siap, Gembira = semua dah siap. */
+fun mukaKad(semua: List<Item>, hariIni: LocalDate): Muka {
+    val hari = semua.filter { it.tab(hariIni) == Tab.HariIni }
+    return when { hari.isEmpty() -> Muka.Tidur; hari.any { it.siap == null } -> Muka.Kenyit; else -> Muka.Gembira }
+}
 
 /** Satu baris untuk kad yang belum dikembangkan. Bilangan di depan, sebab hujung baris boleh terpotong. */
 fun ringkasKad(todo: List<String>, bahasa: String): String = when {
@@ -39,6 +49,7 @@ fun ringkasKad(todo: List<String>, bahasa: String): String = when {
 
 private fun niatTangkap(c: Context) = Intent(c, TangkapActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 private fun niatTunda(c: Context) = PendingIntent.getActivity(c, 0, niatTangkap(c), PendingIntent.FLAG_IMMUTABLE)
+private fun niatCakap(c: Context) = PendingIntent.getActivity(c, 2, niatTangkap(c).setAction(CAKAP), PendingIntent.FLAG_IMMUTABLE)
 private fun niatSegar(c: Context) = PendingIntent.getBroadcast(c, 0, Intent(c, KadReceiver::class.java), PendingIntent.FLAG_IMMUTABLE)
 private fun niatIngat(c: Context) = PendingIntent.getBroadcast(c, 0, Intent(c, KadReceiver::class.java).setAction(INGAT), PendingIntent.FLAG_IMMUTABLE)
 
@@ -78,18 +89,34 @@ fun pasangKad(c: Context, stor: Stor, semua: List<Item>) {
     nm.createNotificationChannel(NotificationChannel(SALURAN, stor.t("Kad lock screen", "Lock screen card"), NotificationManager.IMPORTANCE_DEFAULT).apply {
         setSound(null, null); enableVibration(false); setShowBadge(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC
     })
-    val b = Notification.Builder(c, SALURAN).setSmallIcon(R.drawable.ic_kejap_kecil).setColor(c.getColor(R.color.oren))
-        .setContentTitle(stor.t("Ada idea? Tulis sini", "Got an idea? Write it here")).setContentText(stor.t("Tap untuk terus tulis", "Tap to start writing"))
-        .setVisibility(Notification.VISIBILITY_PUBLIC).setCategory(Notification.CATEGORY_REMINDER).setGroup("kad").setShowWhen(false)
-        .setOngoing(true).setOnlyAlertOnce(true).setContentIntent(niatTunda(c))
-        .setDeleteIntent(niatSegar(c)) // Android 14+ benarkan kad dileret; pasang semula, sebab suisnya ada dalam Tetapan
+    val tajuk = stor.t("Ada idea? Tulis sini", "Got an idea? Write it here")
+    var teks = stor.t("Tap untuk terus tulis", "Tap to start writing")
+    var baris = listOf(teks)
+    var muka = Muka.Kenyit // muka pun beritahu tentang to-do, jadi ia hanya berubah kalau kau benarkan to-do di lock screen
     if (stor.kadTodo) {
         val todo = todoKad(semua, LocalDate.now())
         val lebih = todo.size - 3
-        val baris = if (todo.isEmpty()) listOf(ringkasKad(todo, stor.bahasa)) else
-            todo.take(3).map { "• $it" } + if (lebih > 0) listOf(stor.t("dan $lebih lagi", "and $lebih more")) else emptyList()
-        b.setContentText(ringkasKad(todo, stor.bahasa)).setStyle(Notification.BigTextStyle().bigText(baris.joinToString("\n")))
+        muka = mukaKad(semua, LocalDate.now())
+        teks = if (muka == Muka.Gembira) stor.t("Semua dah siap hari ini", "All done for today") else ringkasKad(todo, stor.bahasa)
+        baris = if (todo.isEmpty()) listOf(teks) else todo.take(3).map { "• $it" } + if (lebih > 0) listOf(stor.t("dan $lebih lagi", "and $lebih more")) else emptyList()
     }
+    val pendek = RemoteViews(c.packageName, R.layout.kad_pendek).apply {
+        setImageViewResource(R.id.muka, muka.gambar); setTextViewText(R.id.tajuk, tajuk); setTextViewText(R.id.teks, teks)
+    }
+    val penuh = RemoteViews(c.packageName, R.layout.kad_penuh).apply {
+        setImageViewResource(R.id.muka, muka.gambar); setTextViewText(R.id.tajuk, stor.t("Ada idea?", "Got an idea?"))
+        removeAllViews(R.id.senarai)
+        baris.forEach { b -> addView(R.id.senarai, RemoteViews(c.packageName, R.layout.kad_baris).apply { setTextViewText(R.id.teks, b); if (baris.size == 1) setInt(R.id.teks, "setMaxLines", 2) }) }
+        setTextViewText(R.id.tulis_teks, stor.t("Tulis", "Write")); setOnClickPendingIntent(R.id.tulis, niatTunda(c))
+        setTextViewText(R.id.cakap_teks, stor.t("Cakap", "Speak")); setOnClickPendingIntent(R.id.cakap, niatCakap(c))
+    }
+    // tajuk dan teks biasa tetap diisi, untuk phone yang abaikan rupa sendiri
+    val b = Notification.Builder(c, SALURAN).setSmallIcon(R.drawable.ic_kejap_kecil).setColor(c.getColor(R.color.oren))
+        .setContentTitle(tajuk).setContentText(teks)
+        .setStyle(Notification.DecoratedCustomViewStyle()).setCustomContentView(pendek).setCustomBigContentView(penuh)
+        .setVisibility(Notification.VISIBILITY_PUBLIC).setCategory(Notification.CATEGORY_REMINDER).setGroup("kad").setShowWhen(false)
+        .setOngoing(true).setOnlyAlertOnce(true).setContentIntent(niatTunda(c))
+        .setDeleteIntent(niatSegar(c)) // Android 14+ benarkan kad dileret; pasang semula, sebab suisnya ada dalam Tetapan
     nm.notify(ID_KAD, b.build())
 }
 

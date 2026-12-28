@@ -130,7 +130,7 @@ private fun RuangTulis(nilai: TextFieldValue, ubah: (TextFieldValue) -> Unit, pe
 
 /** kunci = dibuka atas lock screen: mula kosong, supaya orang lain tak boleh baca idea yang belum siap. */
 @Composable
-fun Tangkap(stor: Stor, hariIni: LocalDate, bukaBaru: Int, kunci: Boolean, pesan: (Toast?) -> Unit, tutup: (() -> Unit)? = null, lap: () -> Unit) {
+fun Tangkap(stor: Stor, hariIni: LocalDate, bukaBaru: Int, kunci: Boolean, cakapTerus: Int, pesan: (Toast?) -> Unit, tutup: (() -> Unit)? = null, lap: () -> Unit) {
     var id by rememberSaveable { mutableStateOf(UUID.randomUUID().toString()) }
     var dibuat by rememberSaveable { mutableStateOf(0L) }
     var medan by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
@@ -180,6 +180,14 @@ fun Tangkap(stor: Stor, hariIni: LocalDate, bukaBaru: Int, kunci: Boolean, pesan
     }
     val cakap = denganMic({ pesan(Toast(perluMic)) }) { Suara.mula(c.applicationContext as WapApp) }
 
+    fun mulaCakap() = when {
+        Suara.memproses || Suara.merakam || Rakam.id != null -> Unit
+        !Enjin.ada -> pesan(Toast(pasangDulu))
+        !c.micBoleh() && c.getSystemService(KeyguardManager::class.java).isKeyguardLocked -> pesan(Toast(unlockDulu))
+        else -> { pesan(null); cakap() }
+    }
+    LaunchedEffect(cakapTerus) { if (cakapTerus > 0) mulaCakap() }
+
     val tulisDulu = t("Tulis sesuatu dulu", "Write something first")
     val masukBelum = draf()
     fun letak(mesej: String, ubah: (Item) -> Item) {
@@ -213,15 +221,7 @@ fun Tangkap(stor: Stor, hariIni: LocalDate, bukaBaru: Int, kunci: Boolean, pesan
         Row(Modifier.padding(vertical = 8.dp), Arrangement.spacedBy(8.dp)) {
             Kedua(t("Simpan nota", "Save as note"), Modifier.weight(1f)) { letak(mNota) { it.copy(nota = true) } }
             val label = when { Suara.memproses -> t("Menulis…", "Writing…"); Suara.merakam -> t("Siap cakap", "Done talking"); else -> t("Cakap", "Speak") }
-            if (Rakam.id == null) Kedua(label, Modifier.weight(1f), R.drawable.ic_mic) {
-                when {
-                    Suara.memproses -> Unit
-                    Suara.merakam -> Suara.henti()
-                    !Enjin.ada -> pesan(Toast(pasangDulu))
-                    !c.micBoleh() && c.getSystemService(KeyguardManager::class.java).isKeyguardLocked -> pesan(Toast(unlockDulu))
-                    else -> { pesan(null); cakap() }
-                }
-            }
+            if (Rakam.id == null) Kedua(label, Modifier.weight(1f), R.drawable.ic_mic) { if (Suara.merakam) Suara.henti() else mulaCakap() }
         }
     }
     val bahasa = Bahasa.current

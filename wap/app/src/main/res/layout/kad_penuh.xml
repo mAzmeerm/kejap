@@ -1,0 +1,20 @@
+<!-- Latar sendiri, sebab Android 12 ke atas tak benarkan app warnakan seluruh kad. Tulisan jadi jelas atas mana-mana wallpaper. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_kad" android:orientation="vertical" android:padding="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingBottom="10dp">
+        <ImageView android:id="@+id/muka" android:layout_width="92dp" android:layout_height="92dp" android:layout_marginEnd="10dp" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/tajuk" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textColor="@color/kad_teks" android:textSize="18sp" android:textStyle="bold" />
+            <LinearLayout android:id="@+id/senarai" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <LinearLayout android:id="@+id/tulis" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:background="@drawable/bg_kad_utama" android:gravity="center" android:orientation="horizontal">
+            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="8dp" android:importantForAccessibility="no" android:src="@drawable/ic_tangkap" android:tint="@color/atas_oren" />
+            <TextView android:id="@+id/tulis_teks" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="@color/atas_oren" android:textSize="16sp" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/cakap" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:layout_marginStart="10dp" android:background="@drawable/bg_kad_kedua" android:gravity="center" android:orientation="horizontal">
+            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="8dp" android:importantForAccessibility="no" android:src="@drawable/ic_mic" android:tint="@color/kad_teks" />
+            <TextView android:id="@+id/cakap_teks" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="@color/kad_teks" android:textSize="16sp" android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -3,4 +3,8 @@
     <color name="oren">#F2834A</color>
     <color name="widget_latar">#F1F6F3</color>
     <color name="widget_teks">#0E3631</color>
+    <color name="kad_latar">#FFF1E6</color>
+    <color name="kad_teks">#2B1206</color>
+    <color name="kad_pangkal">#D9B79F</color>
+    <color name="atas_oren">#2B1206</color>
 </resources>

@@ -55,6 +55,14 @@ class TarikhTest {
         assertEquals(listOf("pertama", "kedua", "esok"), todoKad(semua.map { if (it.teks == "esok") it.copy(dibuat = 3) else it }, hari.plusDays(1)))
     }
 
+    @Test fun mukaIkutTodoHariIni() {
+        val lain = listOf(todo(hari.plusDays(1)), todo(null), todo(hari).copy(nota = true), todo(hari.minusDays(1), siap = hari.minusDays(1)))
+        assertEquals(Muka.Tidur, mukaKad(lain, hari))
+        assertEquals(Muka.Kenyit, mukaKad(lain + todo(hari) + todo(hari, siap = hari), hari))
+        assertEquals(Muka.Gembira, mukaKad(lain + todo(hari, siap = hari), hari))
+        assertEquals(Muka.Tidur, mukaKad(listOf(todo(hari, siap = hari)), hari.plusDays(1)))
+    }
+
     @Test fun kadRingkasTunjukSemua() {
         assertEquals("2 to-dos: Running, G44", ringkasKad(listOf("Running", "G44"), "en"))
         assertEquals("Running", ringkasKad(listOf("Running"), "ms"))

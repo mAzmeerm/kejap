@@ -28,6 +28,7 @@ class TangkapActivity : ComponentActivity() {
     private var bukaBaru by mutableIntStateOf(0)
     private var hariIni by mutableStateOf(LocalDate.now())
     private var kunci by mutableStateOf(false)
+    private var cakapTerus by mutableIntStateOf(0)
     private var pernahFokus = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,7 +44,7 @@ class TangkapActivity : ComponentActivity() {
                     var lapKe by remember { mutableIntStateOf(0) }
                     LaunchedEffect(toast) { if (toast != null) { delay(6000); toast = null } }
                     Box(Modifier.kabus(lapKe).fillMaxSize().safeDrawingPadding()) {
-                        Tangkap(stor, hariIni, bukaBaru, kunci, { toast = it }, ::finish) { lapKe++ }
+                        Tangkap(stor, hariIni, bukaBaru, kunci, cakapTerus, { toast = it }, ::finish) { lapKe++ }
                         toast?.let { Pesanan(it, Modifier.align(Alignment.TopCenter).padding(top = 58.dp)) { toast = null } }
                     }
                 }
@@ -51,9 +52,12 @@ class TangkapActivity : ComponentActivity() {
         }
     }
 
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); bukaBaru++ }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); bukaBaru++; if (hasWindowFocus()) mulaCakap() }
     override fun onStart() { super.onStart(); hariIni = LocalDate.now() }
-    override fun onWindowFocusChanged(ada: Boolean) { super.onWindowFocusChanged(ada); if (ada) pernahFokus = true }
+    override fun onWindowFocusChanged(ada: Boolean) { super.onWindowFocusChanged(ada); if (ada) { pernahFokus = true; mulaCakap() } }
+
+    // Butang Cakap pada kad. Tunggu fokus, sebab rakaman dihentikan kalau activity terhenti sekejap semasa skrin baru hidup.
+    private fun mulaCakap() { if (intent.action == CAKAP) { intent.action = null; cakapTerus++ } }
 
     // Skrin tutup: jangan tinggalkan idea atas lock screen untuk orang lain baca. Draf dah ada dalam Belum susun.
     // Tunggu fokus dulu, sebab sesetengah phone hentikan activity sekejap semasa skrin baru hidup.

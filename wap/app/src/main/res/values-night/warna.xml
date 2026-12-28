@@ -1,4 +1,7 @@
 <resources>
     <color name="widget_latar">#16302D</color>
     <color name="widget_teks">#E2EEE8</color>
+    <color name="kad_latar">#0B211E</color>
+    <color name="kad_teks">#E2EEE8</color>
+    <color name="kad_pangkal">#D9E6E0</color>
 </resources>
