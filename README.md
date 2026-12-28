@@ -8,9 +8,9 @@
 
 A private notes, to-do and meeting app for Android. No account, no internet, in Malay and English.
 
-`v0.7`
+`v0.8`
 
-<img src=".github/screens.png" alt="Three Kejap screens with sample data: today's to-dos, an idea being written with Today, Tomorrow and Date buttons below it, and a whiteboard sketch of a shelf">
+<img src=".github/screens.png" alt="Three Kejap screens with sample data: today's to-dos with one of three done, an idea being written with Today, Tomorrow and Date buttons below it, and a whiteboard sketch of a shelf">
 
 <sub>Sample data, not my real notes.</sub>
 
@@ -89,6 +89,8 @@ The design notes, in Malay, are in [`docs/wap-design.md`](docs/wap-design.md).
 <summary><b>What changed in each version</b></summary>
 
 <br>
+
+**0.8** The bulb moves into the app: it keeps empty pages company, shows how much of today is done, and winks when you tick something. Icons replace the underlined links.
 
 **0.7** A new lock screen card: the bulb has three faces that follow today's to-dos, with Write and Speak buttons.
 

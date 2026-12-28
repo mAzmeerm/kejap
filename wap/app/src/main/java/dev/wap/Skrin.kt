@@ -34,6 +34,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
@@ -96,8 +97,11 @@ private val warna @Composable get() = MaterialTheme.colorScheme
 private val huruf @Composable get() = MaterialTheme.typography
 
 @Composable
-fun Tajuk(teks: String, hujung: @Composable () -> Unit = {}) = Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp).heightIn(min = 48.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-    Text(teks, Modifier.semantics { heading() }, warna.onSurface, style = huruf.headlineMedium)
+fun Tajuk(teks: String, kembali: (() -> Unit)? = null, hujung: @Composable () -> Unit = {}) = Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp).heightIn(min = 48.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        kembali?.let { Alat(R.drawable.ic_balik, t("Kembali", "Back"), Modifier.offset((-12).dp), tekan = it) }
+        Text(teks, Modifier.semantics { heading() }, warna.onSurface, style = huruf.headlineMedium)
+    }
     hujung()
 }
 
@@ -108,9 +112,17 @@ fun Utama(teks: String, m: Modifier = Modifier, tekan: () -> Unit) =
 @Composable
 fun Kedua(teks: String, m: Modifier = Modifier, ikon: Int? = null, tekan: () -> Unit) =
     OutlinedButton(tekan, m.heightIn(min = 52.dp), shape = sudut, border = BorderStroke(1.5.dp, warna.outline), contentPadding = PaddingValues(6.dp),
-        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(warna.surfaceContainerHigh, warna.onSurface)) {
+        colors = ButtonDefaults.outlinedButtonColors(warna.surfaceContainerHigh, warna.onSurface)) {
         ikon?.let { Icon(painterResource(it), null, Modifier.padding(end = 6.dp).size(20.dp)) }
         Text(teks)
+    }
+
+/** Butang kecil berbentuk pil, untuk tindakan sampingan di tajuk dan dalam senarai. */
+@Composable
+fun Pil(teks: String, ikon: Int, latar: Color = warna.surfaceContainerHigh, tulisan: Color = warna.onSurface, m: Modifier = Modifier, tekan: () -> Unit) =
+    Button(tekan, m.heightIn(min = 48.dp), shape = CircleShape, colors = ButtonDefaults.buttonColors(latar, tulisan), contentPadding = PaddingValues(start = 12.dp, end = 16.dp)) {
+        Icon(painterResource(ikon), null, Modifier.padding(end = 6.dp).size(18.dp))
+        Text(teks, maxLines = 1, fontWeight = FontWeight.Bold)
     }
 
 @Composable
@@ -202,8 +214,8 @@ fun Tangkap(stor: Stor, hariIni: LocalDate, bukaBaru: Int, kunci: Boolean, cakap
         Tajuk(t("Tangkap", "Capture")) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val disimpan = t("Idea tadi ada dalam Belum susun", "Your last idea is in Unsorted")
-                if (teks.isNotBlank()) TextButton({ kosong(); pesan(Toast(disimpan)); fokus.requestFocus() }) { Text(t("Idea baru", "New idea"), color = warna.onSurface, textDecoration = TextDecoration.Underline) }
-                tutup?.let { TextButton(it) { Text(t("Tutup", "Close"), color = warna.onSurface, textDecoration = TextDecoration.Underline) } }
+                if (teks.isNotBlank()) Pil(t("Idea baru", "New idea"), R.drawable.ic_tambah) { kosong(); pesan(Toast(disimpan)); fokus.requestFocus() }
+                tutup?.let { Alat(R.drawable.ic_tutup, t("Tutup", "Close"), tekan = it) }
             }
         }
         RuangTulis(medan, ::tulis, t("Apa yang ada dalam kepala?", "What's on your mind?"), Modifier.weight(1f).fillMaxWidth().focusRequester(fokus),
@@ -242,30 +254,32 @@ fun Segmen(isi: @Composable RowScope.() -> Unit) =
     Row(Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(14.dp)).background(warna.surface).padding(4.dp), content = isi)
 
 @Composable
-fun Todo(semua: List<Item>, ulangan: List<Ulangan>, hariIni: LocalDate, tab: Tab, pilih: (Tab) -> Unit, simpan: (Item) -> Unit, buka: (Item) -> Unit, bukaUlangan: (Ulangan?) -> Unit, tutupHari: () -> Unit, lihatSiap: () -> Unit, cari: () -> Unit, tetapan: () -> Unit) {
+fun Todo(semua: List<Item>, ulangan: List<Ulangan>, hariIni: LocalDate, tab: Tab, pilih: (Tab) -> Unit, simpan: (Item) -> Unit, buka: (Item) -> Unit, bukaUlangan: (Ulangan?) -> Unit, tutupHari: () -> Unit, lihatSiap: () -> Unit, tulis: () -> Unit, cari: () -> Unit, tetapan: () -> Unit) {
     val nama = mapOf(Tab.HariIni to t("Hari ini", "Today"), Tab.Esok to t("Esok", "Tomorrow"), Tab.Nanti to t("Nanti", "Later"), Tab.BelumSusun to t("Belum susun", "Unsorted"))
     val b = Bahasa.current
     val senarai = semua.filter { it.tab(hariIni) == tab }.let { s -> if (tab == Tab.BelumSusun) s else s.sortedWith(compareBy({ if (tab == Tab.Nanti) it.tarikh else null }, { it.dibuat })) }
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
-        Tajuk(nama.getValue(tab)) { Row { Pautan(t("Cari", "Search"), cari); Pautan(t("Tetapan", "Settings"), tetapan) } }
+        Tajuk(nama.getValue(tab)) { Row { Alat(R.drawable.ic_cari, t("Cari", "Search"), tekan = cari); Alat(R.drawable.ic_tetapan, t("Tetapan", "Settings"), tekan = tetapan) } }
         val hari = when (tab) { Tab.HariIni -> hariIni; Tab.Esok -> hariIni.plusDays(1); else -> null }
         hari?.let { Text(it.penuh(b), Modifier.padding(bottom = 10.dp), warna.onSurfaceVariant, style = huruf.bodyMedium) }
         Segmen { Tab.entries.forEach { Segmen(nama.getValue(it), it == tab) { pilih(it) } } }
+        if (tab == Tab.HariIni && senarai.isNotEmpty()) Kemajuan(senarai.count { it.siap != null }, senarai.size)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 84.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
-                Text(
-                    if (senarai.isEmpty()) when (tab) {
-                        Tab.HariIni -> t("Tiada apa untuk hari ini. Tulis satu benda di Tangkap.", "Nothing for today. Write something in Capture.")
-                        Tab.Esok -> t("Esok masih kosong.", "Tomorrow is still empty.")
-                        Tab.Nanti -> t("Tiada apa lagi. Pilih Tarikh bila kau menulis.", "Nothing yet. Choose Date when you write.")
-                        Tab.BelumSusun -> t("Semua idea dah ada tempat.", "Every idea has a place.")
-                    } else when (tab) {
+                if (senarai.isEmpty()) when (tab) {
+                    Tab.HariIni -> Kosong(Muka.Tidur, t("Tiada apa untuk hari ini", "Nothing for today"), t("Rehat dulu. Kalau ada idea, tulis satu di Tangkap.", "Take a break. If an idea comes, write it in Capture.")) {
+                        Pil(t("Tulis idea", "Write an idea"), R.drawable.ic_tangkap, warna.primary, warna.onPrimary, tekan = tulis)
+                    }
+                    Tab.Esok -> Kosong(Muka.Tidur, t("Esok masih kosong", "Tomorrow is still empty"))
+                    Tab.Nanti -> Kosong(Muka.Tidur, t("Tiada apa lagi", "Nothing yet"), t("Pilih Tarikh bila kau menulis.", "Choose Date when you write."))
+                    Tab.BelumSusun -> Kosong(Muka.Gembira, t("Semua idea dah ada tempat", "Every idea has a place"))
+                } else Text(
+                    when (tab) {
                         Tab.HariIni -> t("Leret ke kanan untuk pindah ke esok. Tap teks untuk edit.", "Swipe right to move to tomorrow. Tap the text to edit.")
                         Tab.Esok -> t("Esok pagi, semua ni masuk Hari ini.", "These move to Today in the morning.")
                         Tab.Nanti -> t("Ikut tarikh", "By date")
                         Tab.BelumSusun -> t("Idea yang kau belum letak di mana-mana. Tap untuk susun.", "Ideas you haven't sorted yet. Tap one to sort it.")
-                    }, Modifier.fillMaxWidth().padding(vertical = if (senarai.isEmpty()) 26.dp else 0.dp), warna.onSurfaceVariant,
-                    style = huruf.bodyMedium, textAlign = if (senarai.isEmpty()) TextAlign.Center else TextAlign.Start,
+                    }, color = warna.onSurfaceVariant, style = huruf.bodyMedium,
                 )
             }
             items(senarai, { it.id }) { i ->
@@ -279,7 +293,7 @@ fun Todo(semua: List<Item>, ulangan: List<Ulangan>, hariIni: LocalDate, tab: Tab
                 }
             }
             if (tab == Tab.HariIni && senarai.any { it.siap == null }) item { Kedua(t("Tutup hari ini", "Wrap up today"), Modifier.fillMaxWidth().padding(top = 8.dp), tekan = tutupHari) }
-            if (tab == Tab.HariIni && semua.any { it.siap != null }) item { Pautan(t("Lihat yang dah siap", "See what you've done"), lihatSiap) }
+            if (tab == Tab.HariIni && semua.any { it.siap != null }) item { Kedua(t("Lihat yang dah siap", "See what you've done"), Modifier.fillMaxWidth(), R.drawable.ic_siap, lihatSiap) }
             if (tab == Tab.Nanti) {
                 item { Text(t("Berulang", "Repeating"), Modifier.padding(top = 14.dp).semantics { heading() }, warna.onSurface, style = huruf.titleMedium) }
                 items(ulangan, { it.id }) { u ->
@@ -295,17 +309,14 @@ fun Todo(semua: List<Item>, ulangan: List<Ulangan>, hariIni: LocalDate, tab: Tab
 }
 
 @Composable
-private fun Pautan(teks: String, tekan: () -> Unit) = TextButton(tekan, Modifier.heightIn(min = 48.dp)) { Text(teks, color = warna.onSurface, textDecoration = TextDecoration.Underline) }
-
-@Composable
 fun SenaraiSiap(semua: List<Item>, simpan: (Item) -> Unit, buka: (Item) -> Unit, pesan: (Toast) -> Unit, kembali: () -> Unit) {
     val senarai = remember(semua) { dahSiap(semua) }
     val b = Bahasa.current; val balik = t("Dikembalikan ke To-do", "Put back in To-do")
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
-        Tajuk(t("Dah siap", "Done")) { Pautan(t("Kembali", "Back"), kembali) }
+        Tajuk(t("Dah siap", "Done"), kembali)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 84.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
-                Text(if (senarai.isEmpty()) t("Belum ada yang siap.", "Nothing done yet.") else t("Tersilap tanda? Tap bulatan untuk kembalikan ke To-do.", "Ticked by mistake? Tap the circle to put it back in To-do."), color = warna.onSurfaceVariant, style = huruf.bodyMedium)
+                if (senarai.isEmpty()) Kosong(Muka.Tidur, t("Belum ada yang siap", "Nothing done yet")) else Text(t("Tersilap tanda? Tap bulatan untuk kembalikan ke To-do.", "Ticked by mistake? Tap the circle to put it back in To-do."), color = warna.onSurfaceVariant, style = huruf.bodyMedium)
             }
             items(senarai, { it.id }) { i ->
                 Baris(i, t("Siap ", "Done ") + LocalDate.ofEpochDay(i.siap!!).penuh(b), null, { buka(i) }) { simpan(i.copy(siap = null)); pesan(Toast(balik) { simpan(i) }) }
@@ -334,8 +345,8 @@ private fun Baris(i: Item, kecil: String?, keEsok: (() -> Unit)?, buka: () -> Un
         ) {
             val label = t("Siap", "Done") + ": " + i.teks
             Box(Modifier.size(52.dp).toggleable(siap, role = Role.Checkbox) { tanda() }.semantics { contentDescription = label }, Alignment.Center) {
-                Box(Modifier.size(26.dp).clip(CircleShape).background(if (siap) warna.outline else Color.Transparent).border(2.dp, warna.outline, CircleShape), Alignment.Center) {
-                    if (siap) Icon(painterResource(R.drawable.ic_siap), null, Modifier.size(18.dp), warna.background)
+                Box(Modifier.size(26.dp).clip(CircleShape).background(if (siap) warna.primary else Color.Transparent).border(2.dp, if (siap) warna.primary else warna.outline, CircleShape), Alignment.Center) {
+                    if (siap) Icon(painterResource(R.drawable.ic_siap), null, Modifier.size(18.dp), warna.onPrimary)
                 }
             }
             Column(Modifier.weight(1f).clickable(onClick = buka).heightIn(min = 52.dp).padding(top = 12.dp, bottom = 12.dp, end = 14.dp), Arrangement.Center) {
@@ -356,12 +367,13 @@ fun Nota(stor: Stor, semua: List<Item>, meeting: List<Meeting>, ayat: List<Ayat>
             .sortedByDescending { if (it is Meeting) it.mula else (it as Item).dibuat }
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
-        Tajuk(t("Nota", "Notes")) { Pautan(t("Whiteboard baru", "New whiteboard"), papanBaru) }
+        val papanLabel = t("Whiteboard baru", "New whiteboard")
+        Tajuk(t("Nota", "Notes")) { Pil("Whiteboard", R.drawable.ic_tambah, warna.primary, warna.onPrimary, Modifier.semantics { contentDescription = papanLabel }, papanBaru) }
         Medan(cari, { cari = it }, t("Cari nota, to-do dan meeting", "Search notes, to-dos and meetings"), Modifier.fillMaxWidth().padding(bottom = 12.dp).kotak(), satuBaris = true)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 84.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (senarai.isEmpty()) item {
-                Text(if (cari.isBlank()) t("Belum ada nota. Tulis di Tangkap dan pilih Simpan nota.", "No notes yet. Write in Capture and choose Save as note.") else t("Tak jumpa perkataan tu.", "Nothing with those words."),
-                    Modifier.fillMaxWidth().padding(26.dp), warna.onSurfaceVariant, textAlign = TextAlign.Center)
+                if (cari.isBlank()) Kosong(Muka.Tidur, t("Belum ada nota", "No notes yet"), t("Tulis di Tangkap dan pilih Simpan nota.", "Write in Capture and choose Save as note."))
+                else Kosong(Muka.Tidur, t("Tak jumpa perkataan tu", "Nothing with those words"))
             }
             items(senarai, { if (it is Meeting) it.id else (it as Item).id }) { x ->
                 val (tajuk, masa) = if (x is Meeting) x.tajuk to x.mula else (x as Item).teks to x.dibuat
@@ -394,7 +406,7 @@ fun Sheet(tajuk: String, tutup: () -> Unit, isi: @Composable () -> Unit) =
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp).padding(bottom = 20.dp)) {
             Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Text(tajuk, Modifier.semantics { heading() }, warna.onSurface, style = huruf.titleLarge)
-                TextButton(tutup) { Text(t("Tutup", "Close"), color = warna.onSurface, textDecoration = TextDecoration.Underline) }
+                Alat(R.drawable.ic_tutup, t("Tutup", "Close"), tekan = tutup)
             }
             isi()
         }

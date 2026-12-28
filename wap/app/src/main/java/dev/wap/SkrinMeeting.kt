@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,7 +58,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import kotlinx.coroutines.delay
@@ -138,7 +137,7 @@ private fun BarisAyat(a: Ayat, semua: List<Item>, stor: Stor, sedangMain: Boolea
             Text(a.teks, color = warna.onSurface)
         }
         if (dah) Text(t("Dah masuk Belum susun", "Added to Unsorted"), Modifier.padding(start = 14.dp, top = 8.dp, bottom = 14.dp), warna.onSurfaceVariant, style = huruf.bodyMedium)
-        else TextButton({ stor.jadikanTodo(a) }, Modifier.padding(start = 2.dp).heightIn(min = 48.dp)) { Text(t("Jadikan to-do", "Make it a to-do"), color = warna.onSurface, textDecoration = TextDecoration.Underline) }
+        else Pil(t("Jadikan to-do", "Make it a to-do"), R.drawable.ic_todo, warna.surfaceContainer, m = Modifier.padding(8.dp)) { stor.jadikanTodo(a) }
     }
 }
 
@@ -184,8 +183,8 @@ fun SkrinRakaman(m: Meeting, ayat: List<Ayat>, semua: List<Item>, stor: Stor, tu
 
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), Arrangement.SpaceBetween) {
-            TextButton(tutup) { Text(t("Kembali", "Back"), color = warna.onSurface, textDecoration = TextDecoration.Underline) }
-            TextButton({ buang = true }) { Text(t("Buang", "Delete"), color = warna.onSurface, textDecoration = TextDecoration.Underline) }
+            Alat(R.drawable.ic_balik, t("Kembali", "Back"), Modifier.offset((-12).dp), tekan = tutup)
+            Alat(R.drawable.ic_buang, t("Buang", "Delete"), Modifier.offset(12.dp)) { buang = true }
         }
         Medan(tajuk, { tajuk = it; if (it.isNotBlank()) stor.tajuk(m.id, it.trim()) }, t("Tajuk meeting", "Meeting title"), Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 4.dp).semantics { heading() }, huruf.headlineMedium)
         Text(Instant.ofEpochMilli(m.mula).atZone(ZoneId.systemDefault()).toLocalDate().penuh(Bahasa.current) + ", " + jamMinit(m.tempoh), color = warna.onSurfaceVariant, style = huruf.bodyMedium)

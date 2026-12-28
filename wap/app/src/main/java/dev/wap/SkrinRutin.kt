@@ -13,7 +13,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -27,7 +26,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -97,7 +95,7 @@ fun SheetTutupHari(semua: List<Item>, hariIni: LocalDate, stor: Stor, tutup: () 
     var dilepas by rememberSaveable { mutableStateOf(listOf<String>()) }
     fun esok(i: Item) = stor.simpan(i.copy(tarikh = hariIni.toEpochDay() + 1))
     if (belum.isEmpty()) {
-        Text(t("Hari ini dah ditutup. Esok pagi, senarai kau dah sedia.", "Today is wrapped up. Your list will be ready in the morning."), Modifier.padding(vertical = 18.dp), w.onSurface)
+        Kosong(Muka.Tidur, t("Hari ini dah ditutup", "Today is wrapped up"), t("Esok pagi, senarai kau dah sedia.", "Your list will be ready in the morning."))
         Utama(t("Selesai", "Done"), Modifier.fillMaxWidth(), tutup)
     } else {
         Text(t("Yang ni belum siap. Nak buat apa?", "These aren't done. What do you want to do?"), Modifier.padding(bottom = 12.dp), w.onSurfaceVariant)
@@ -115,6 +113,6 @@ fun SheetTutupHari(semua: List<Item>, hariIni: LocalDate, stor: Stor, tutup: () 
                 }
             }
         }
-        if (belum.size > 1) TextButton({ belum.forEach(::esok) }, Modifier.padding(top = 8.dp).heightIn(min = 48.dp)) { Text(t("Bawa semua ke esok", "Move all to tomorrow"), color = w.onSurface, textDecoration = TextDecoration.Underline) }
+        if (belum.size > 1) Kedua(t("Bawa semua ke esok", "Move all to tomorrow"), Modifier.fillMaxWidth().padding(top = 8.dp)) { belum.forEach(::esok) }
     }
 }

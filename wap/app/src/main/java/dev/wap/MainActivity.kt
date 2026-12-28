@@ -145,7 +145,7 @@ private fun Wap(stor: Stor, hariIni: LocalDate, bukaBaru: Int, ke: Int?, dahKe: 
                     skrin == 0 -> Tangkap(stor, hariIni, bukaBaru, false, 0, { toast = it }) { lapKe++ }
                     senarai == null -> Unit // sekejap sahaja, semasa data dibaca
                     skrin == 1 && lihatSiap -> SenaraiSiap(senarai, stor::simpan, { dibuka = it.id }, { toast = it }) { lihatSiap = false }
-                    skrin == 1 -> Todo(senarai, ulangan, hariIni, tab, { tab = it }, stor::simpan, { dibuka = it.id }, { bukaUlangan(it) }, { tutupHari = true }, { lihatSiap = true }, { skrin = 2 }) { tetapan = true }
+                    skrin == 1 -> Todo(senarai, ulangan, hariIni, tab, { tab = it }, stor::simpan, { dibuka = it.id }, { bukaUlangan(it) }, { tutupHari = true }, { lihatSiap = true }, { skrin = 0 }, { skrin = 2 }) { tetapan = true }
                     skrin == 2 -> Nota(stor, senarai, meeting, ayat, hariIni, { rakaman = it.id }, { papan = UUID.randomUUID().toString() }) { if (it.papan) papan = it.id else dibuka = it.id }
                     else -> SkrinMeeting(stor, senarai, ayat) { toast = it }
                 }

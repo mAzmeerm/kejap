@@ -199,8 +199,8 @@ fun SkrinPapan(id: String, papan: Item?, stor: Stor, pesan: (Toast) -> Unit, tut
                     Pilihan(!padam && tebal == i, namaTebal[i], { tebal = i; padam = false }) { Box(Modifier.size(24.dp, if (i == 0) 4.dp else 10.dp).clip(CircleShape).background(w.onSurface)) }
                 }
                 Pilihan(padam, t("Pemadam", "Eraser"), { padam = true }) { Icon(painterResource(R.drawable.ic_padam), null, Modifier.size(24.dp), w.onSurface) }
-                Alat(R.drawable.ic_muat, t("Tunjuk semua", "Show everything"), lukisan.isNotEmpty(), ::tunjukSemua)
-                Alat(R.drawable.ic_undo, "Undo", langkah.isNotEmpty(), ::undo)
+                Alat(R.drawable.ic_muat, t("Tunjuk semua", "Show everything"), boleh = lukisan.isNotEmpty(), tekan = ::tunjukSemua)
+                Alat(R.drawable.ic_undo, "Undo", boleh = langkah.isNotEmpty(), tekan = ::undo)
             }
         }
     }
@@ -213,7 +213,7 @@ private fun Pilihan(on: Boolean, nama: String, pilih: () -> Unit, isi: @Composab
 }
 
 @Composable
-private fun Alat(ikon: Int, nama: String, boleh: Boolean = true, tekan: () -> Unit) {
+fun Alat(ikon: Int, nama: String, m: Modifier = Modifier, boleh: Boolean = true, tekan: () -> Unit) {
     val c = MaterialTheme.colorScheme.onSurface
-    IconButton(tekan, enabled = boleh) { Icon(painterResource(ikon), nama, Modifier.size(24.dp), if (boleh) c else c.copy(alpha = .38f)) }
+    IconButton(tekan, m.size(48.dp), enabled = boleh) { Icon(painterResource(ikon), nama, Modifier.size(24.dp), if (boleh) c else c.copy(alpha = .38f)) }
 }

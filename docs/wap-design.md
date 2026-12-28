@@ -2,7 +2,7 @@
 
 Nama Kejap dipilih sebab ia bermaksud sebentar dan juga kelip mata. Ikonnya mentol yang kenyit mata, dan mata yang kenyit ialah tanda siap. Nama lama "Wap" masih ada dalam folder, fail ni dan id app (`dev.wap`). Jangan tukar id app, sebab data tak akan ikut.
 
-28 Disember 2026. Status: versi 0.7. Kelima-lima langkah asal siap dalam 0.5. Langkah 4 dan 5 belum diuji di phone sebenar.
+28 Disember 2026. Status: versi 0.8. Kelima-lima langkah asal siap dalam 0.5. Langkah 4 dan 5 belum diuji di phone sebenar.
 
 ## Tujuan
 
@@ -27,6 +27,8 @@ Idea datang masa mandi atau berjalan, lepas tu hilang. Kejap mesti boleh tangkap
 ## Skrin
 
 Ikut [prototype](../prototype/index.html): Tangkap, To-do (Hari ini, Esok, Nanti, Belum susun), Nota, Meeting, Tutup hari ini, Tetapan. Warna, mod gelap, BM/English dan ayat pun ikut prototype.
+
+**Mentol dalam app** (`Mentol.kt`): page kosong ada mentol. Hari ini ada bar "3 daripada 5 siap", dan mentolnya buka mata, melompat dan kenyit setiap kali bilangan siap naik. Link bergaris diganti dengan ikon atau butang.
 
 **Yang berbeza daripada prototype:**
 
