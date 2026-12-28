@@ -1,0 +1,6 @@
+<resources>
+    <style name="Wap" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/kabus</item>
+    </style>
+    <color name="kabus">#2B4D48</color>
+</resources>

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wap prototype</title>
+<meta name="claude:search" content="Clickable phone prototype in Malay for Wap, an offline Android app that captures ideas before they are forgotten. Try four moments of the day: write an idea from the lock screen, sort it into today, tomorrow or notes, pick a date, repeat it weekly or monthly, switch the app between Malay and English, transcribe a simulated meeting, and review at night. A panel explains the research behind each screen. Celadon bathroom tiles, foggy mirror and an orange towel. Also a to-do list, notes app and voice recorder mock-up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Shantell+Sans:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--wall:light-dark(#b9cfc6,#12332f);--grout:light-dark(#d2e1da,#0c2724);--ink:light-dark(#0e3631,#e2eee8);
+--soft:light-dark(#2f5750,#a9c5bb);--glass:light-dark(#f1f6f3,#16302d);--card:light-dark(#fff,#20423e);
+--fog:light-dark(#d9e6e0,#2b4d48);--line:light-dark(#c3d5cd,#3a5f58);--edge:light-dark(#5f847b,#7da398);--towel:#f2834a;--stripe:#ffd9bd;--dark:#0e3631}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1,h2{line-height:1.08;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+a{color:inherit;text-underline-offset:3px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border:0;border-radius:12px;background:none;padding:8px 14px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--towel);outline-offset:2px}
+
+/* dinding jubin */
+.wall{background:linear-gradient(var(--grout) 3px,transparent 3px) 0 0/112px 112px,linear-gradient(90deg,var(--grout) 3px,transparent 3px) 0 0/112px 112px;padding:clamp(20px,3vw,44px) max(16px,4vw)}
+.stage{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 380px minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:start}
+.intro h1{font-size:clamp(34px,3.6vw,50px);margin-bottom:12px}
+.plate{background:var(--wall);padding:4px 0}
+
+/* tuala */
+.towel{margin-top:26px;position:relative;padding-top:12px}
+.towel::before{content:"";position:absolute;inset:0 -14px auto;height:12px;border-radius:6px;background:linear-gradient(#f5faf7,#7e9a92)}
+.towel div{background:var(--towel);color:#2b1206;padding:18px 16px 58px;position:relative;box-shadow:0 10px 0 -4px #0003}
+.towel div::after{content:"";position:absolute;inset:auto 0 16px;height:26px;background:linear-gradient(var(--stripe) 0 6px,transparent 6px 10px,var(--stripe) 10px 16px,transparent 16px 20px,var(--stripe) 20px)}
+.towel h2{font-size:18px;letter-spacing:0;margin-bottom:8px}
+.towel button{display:block;width:100%;text-align:start;font-weight:600;padding-inline:12px}
+.towel button:hover{background:#ffffff40}
+.towel button[aria-pressed=true]{background:var(--dark);color:#fff}
+.towel :focus-visible{outline-color:var(--dark)}
+.reset{text-decoration:underline;text-underline-offset:3px;padding-inline:0;margin-top:14px}
+
+/* phone */
+.phone{width:100%;max-width:380px;height:730px;margin:auto;background:#081d1b;border-radius:46px;padding:10px;box-shadow:0 0 0 2px #ffffff30,0 26px 40px -14px #0006}
+.view{position:relative;height:100%;border-radius:37px;overflow:hidden;background:var(--glass);display:flex;flex-direction:column}
+.stat{display:flex;justify-content:space-between;padding:10px 24px 4px;font-size:14px;font-weight:600;flex:none}
+#scr{flex:1;overflow-y:auto;padding:8px 18px 18px;display:flex;flex-direction:column;overscroll-behavior:contain}
+#scr>*{flex-shrink:0}#scr h2{font-size:28px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.top button,.link{text-decoration:underline;text-underline-offset:3px;padding-inline:4px;font-size:15px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px 8px 12px;border-top:1px solid var(--line);flex:none}
+nav button{padding:6px 2px;font-size:13px;font-weight:600;color:var(--soft);display:grid;justify-items:center;gap:2px}
+nav svg,.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav button[aria-current]{background:var(--fog);color:var(--ink)}
+.main{background:var(--towel);color:#2b1206;font-weight:700}
+.sub{background:var(--card);border:1.5px solid var(--edge);font-weight:600}
+.dim{color:var(--soft);font-size:15px}.small{color:var(--soft);font-size:14px}
+[hidden]{display:none!important}
+
+/* tangkap: cermin berkabus */
+.fogged .view{background:radial-gradient(120% 70% at 85% 0,light-dark(#f7fbf9,#47706a),transparent 70%),var(--fog)}
+.fogged nav{border-color:transparent}
+.write{flex:1;width:100%;min-height:150px;border:0;background:none;resize:none;outline:0;padding:6px 2px;font:600 29px/1.35 "Shantell Sans",Onest,sans-serif;caret-color:var(--towel)}
+.write::placeholder{color:var(--soft);opacity:1}
+.put{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.put button{min-height:56px;padding-inline:6px}
+.voice{display:flex;align-items:center;justify-content:center;gap:8px}.two button{min-height:54px}.lab{font-weight:600;font-size:15px;margin:8px 0 6px}
+.clear::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 0 30%,light-dark(#fff,#8fb5aa) 46% 54%,transparent 70%);pointer-events:none;animation:wipe .6s ease-out both}
+@keyframes wipe{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+/* senarai */
+.seg{display:grid;grid-template-columns:repeat(4,auto);background:var(--fog);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg.b3{grid-template-columns:repeat(3,1fr)}.seg button{padding:6px 3px;font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--card)}
+.row{display:flex;align-items:center;background:var(--card);border-radius:14px;margin-bottom:8px;position:relative;overflow:hidden;touch-action:pan-y;user-select:none}
+.row .txt{flex:1;text-align:start;padding:12px 14px 12px 2px;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+.tick{width:52px;height:52px;padding:0;display:grid;place-items:center;flex:none}
+.tick i{width:26px;height:26px;border:2px solid var(--edge);border-radius:50%;display:grid;place-items:center}
+.tick svg{width:16px;height:16px;stroke-width:3;visibility:hidden}
+.done{background:none}.done .txt{text-decoration:line-through;color:var(--soft)}
+.done .tick i{background:var(--edge);color:var(--glass)}.done .tick svg{visibility:visible}
+.under{position:relative}.under::before{content:attr(data-n);position:absolute;inset:0 0 8px;border-radius:14px;background:var(--towel);color:#2b1206;font-weight:700;display:flex;align-items:center;padding-left:16px;opacity:0}.under.sw::before{opacity:1}
+.note{display:block;width:100%;text-align:start;background:var(--card);border-radius:14px;margin-bottom:8px;padding:14px;overflow-wrap:anywhere}
+.note b{display:block;font-weight:600;line-height:1.4}
+.find{width:100%;min-height:48px;border:1.5px solid var(--edge);border-radius:12px;background:var(--card);padding:8px 14px;margin-bottom:12px}
+.date{color:var(--soft);font-weight:500;font-size:15px;margin-top:2px}.row small{display:block;font-size:13px;color:var(--soft)}
+.empty{padding:26px 8px;text-align:center}
+
+/* meeting */
+.wave{display:flex;align-items:center;justify-content:center;gap:5px;height:54px}
+.wave i{width:6px;height:46px;border-radius:3px;background:var(--towel);transform:scaleY(.12)}
+.talk .wave i{animation:w .7s ease-in-out infinite alternate}.wave i:nth-child(3n){animation-delay:-.3s}.wave i:nth-child(3n+1){animation-delay:-.55s}.wave i:nth-child(2n){animation-duration:.5s}
+@keyframes w{to{transform:scaleY(1)}}
+.lines{flex:1;overflow-y:auto;margin-block:8px;min-height:120px}
+.ln{display:block;width:100%;text-align:start;padding:9px 12px;line-height:1.45;border-radius:10px}
+.ln:hover{background:var(--fog)}.ln[aria-pressed=true]{background:var(--towel);color:#2b1206}
+.ln small{display:block;font-size:13px;font-weight:600}
+.part{padding:9px 12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.live{width:100%;background:var(--towel);color:#2b1206;border-radius:0;font-weight:700;font-size:15px;flex:none}
+
+/* skrin utama & kunci */
+.homebg .view{background:linear-gradient(#0d3a36,#3f7a6d 62%,#8db8a6);color:#fff}
+.lockbg .view{background:#000;color:#fff}
+.clock{font-size:66px;font-weight:700;line-height:1;text-align:center;margin:44px 0 6px;letter-spacing:-.04em}
+.day{text-align:center;margin-bottom:36px}
+.wid{background:#f1f6f3;color:#0e3631;border-radius:24px;padding:10px;display:grid;grid-template-columns:1fr 60px;gap:8px}
+.wid button{min-height:64px;font-weight:600;font-size:18px;text-align:start;border-radius:16px}
+.wid .main{display:grid;place-items:center;padding:0}
+.notif{display:block;width:100%;text-align:start;background:#f1f6f3;color:#0e3631;border-radius:20px;padding:14px 16px;margin-bottom:14px}
+.tile{display:flex;align-items:center;gap:10px;background:#ffffff26;border-radius:20px;margin-top:12px;min-height:60px;width:100%;font-weight:600}
+.pull{touch-action:none;width:100%;background:#ffffff26;border-radius:0 0 20px 20px;font-weight:600;min-height:56px;margin-top:-8px}
+.qs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.qs span,.qs button{display:flex;align-items:center;gap:10px;min-height:68px;border-radius:20px;padding:10px 14px;background:#ffffff26;font-weight:600;text-align:start;line-height:1.25}
+.qs button{background:var(--towel);color:#2b1206;grid-column:1/-1;font-size:18px}
+.plain{background:#0d3a36;color:#fff;font-weight:600;margin-top:auto;width:100%}
+.shut{border-top:1px solid var(--line);margin-top:12px;padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sec{font-size:16px;margin:4px 0 8px}ul+.sec{margin-top:14px}
+.pick{width:100%;min-height:50px;border:1.5px solid var(--edge);border-radius:12px;background:var(--card);padding:8px 12px;margin-bottom:8px}
+.seg.b2{grid-template-columns:1fr 1fr}.sw2{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;font-weight:600}
+.sw2 [type=checkbox]{appearance:none;width:54px;height:32px;border-radius:16px;background:var(--fog);border:1.5px solid var(--edge);position:relative;flex:none;margin:0;cursor:pointer}
+.sw2 [type=checkbox]::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--edge);top:3.5px;left:4px;transition:transform .15s}
+.sw2 [type=checkbox]:checked{background:var(--towel);border-color:var(--towel)}.sw2 [type=checkbox]:checked::after{transform:translateX(21px);background:#2b1206}
+.lkl{background:#ffffff26;border-radius:20px;padding:12px 18px;margin-top:10px}.lkl li{padding:4px 0}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}.days button{padding:0;font-size:14px}
+.steps{padding-left:22px;margin-block:12px}.steps li{list-style:decimal;margin-bottom:8px;padding-left:4px}
+.homebg #scr .small{color:#fff;margin-top:auto;text-align:center;background:#0d3a36;border-radius:12px;padding:8px}
+
+/* sheet & toast */
+#sheet{position:absolute;inset:0;background:#04181699;display:flex;align-items:end;z-index:3}
+#sheet>div{background:var(--glass);width:100%;max-height:88%;overflow-y:auto;border-radius:24px 24px 0 0;padding:14px 18px 20px}
+#sheet textarea{width:100%;min-height:104px;border:1.5px solid var(--edge);border-radius:12px;background:var(--card);padding:12px;resize:vertical;margin-block:4px 10px}
+#sheet h3{font-size:20px}
+.sw2 [type=time]{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--edge);border-radius:12px;min-height:48px;padding:0 12px;flex:none}
+#toast{position:absolute;inset:auto 14px 92px;background:var(--dark);color:#fff;border-radius:14px;padding:4px 6px 4px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;z-index:4;font-size:15px;box-shadow:0 0 0 1px #ffffff40}
+#toast button{text-decoration:underline;font-weight:700;color:var(--stripe)}
+
+/* kenapa */
+.why{background:var(--card);border-radius:4px;padding:24px;margin-top:8px}
+.why h2{font-size:26px;margin-bottom:12px}.why p{margin-bottom:12px}.why li{margin-top:8px;font-size:15px}
+.why ul:empty{display:none}.why ul{border-top:1px solid var(--line);padding-top:4px}
+
+/* bawah */
+.band{padding:clamp(36px,5vw,68px) max(16px,4vw)}.in{max-width:1240px;margin:auto}
+.band h2{font-size:clamp(28px,3vw,40px);margin-bottom:14px}
+.flowb{background:var(--glass)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:26px}
+.flow li{padding:0 22px 0 0;position:relative}
+.flow li::before{content:"";display:block;height:12px;background:var(--towel);margin:0 -22px 16px 0;border-inline-end:4px solid var(--glass)}
+.flow h3,.stackd dt{font-size:19px;font-weight:700}
+.risk{background:var(--towel);color:#2b1206}.risk .in{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);align-items:start}
+.risk p+p{margin-top:12px}.risk :focus-visible{outline-color:var(--dark)}
+.bar{margin-bottom:18px}.bar span{display:flex;justify-content:space-between;gap:12px;font-weight:600;align-items:end}.bar b{font-size:30px;line-height:1.1}.bar i{display:block;height:20px;background:var(--dark);margin-top:6px}
+.tech{background:var(--wall)}
+.stackd{margin:0;display:grid;grid-template-columns:repeat(2,1fr);gap:22px clamp(28px,5vw,72px)}.stackd dd{margin:2px 0 0}
+.out{margin-top:32px;padding-top:20px;border-top:3px solid var(--grout);max-width:70ch}
+
+@media(max-width:1080px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,360px)}.intro{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:28px}.towel{margin-top:4px}.phw{order:3}.whyw{order:2}}
+@media(max-width:680px){.stage,.intro,.risk .in,.stackd{grid-template-columns:minmax(0,1fr)}.whyw{order:4}.towel div{padding-inline:10px}.towel ul{display:grid;grid-template-columns:1fr 1fr;gap:4px}.towel button{line-height:1.25}.flow{grid-template-columns:1fr;gap:22px}.flow li{padding:0}.flow li::before{margin-right:0;border:0}.phone{height:690px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.talk .wave i{transform:scaleY(.6)}}
+</style>
+</head>
+<body>
+<main>
+<div class="wall"><div class="stage">
+  <section class="intro">
+    <div class="plate">
+      <h1>Wap: tulis sebelum idea hilang</h1>
+      <p>Prototype app Android yang jalan offline. Pilih satu waktu, lepas tu guna phone ni macam biasa. Apa yang kau tulis betul-betul berpindah antara skrin.</p>
+      <button class="reset" id="reset">Mula semula dengan data contoh</button>
+    </div>
+    <div class="towel"><div><h2>Cuba ikut waktu</h2><ul id="scenes"></ul></div></div>
+  </section>
+  <section class="phw" aria-label="Prototype phone">
+    <div class="phone" id="phone"><div class="view" id="view">
+      <div class="stat"><span id="clk"></span><span>Offline</span></div>
+      <button class="live" id="live" data-a="go" data-v="meet" hidden></button>
+      <div id="scr"></div>
+      <nav id="nav" aria-label="Menu app"></nav>
+      <div id="sheet" hidden></div>
+      <div id="toast" role="status" hidden></div>
+    </div></div>
+  </section>
+  <section class="whyw"><div class="why" id="why"></div></section>
+</div></div>
+
+<section class="band flowb"><div class="in">
+  <h2>Satu idea, dari kepala sampai siap</h2>
+  <ul class="flow">
+    <li><h3>Tangkap</h3><p>Buka dari lock screen, widget atau ikon. Terus tulis atau cakap. Setiap huruf disimpan.</p></li>
+    <li><h3>Letak, kalau sempat</h3><p>Satu tap: to-do Hari ini, Esok, tarikh lain, atau Nota. Kalau kau terus tutup, idea tu tunggu dalam Belum susun.</p></li>
+    <li><h3>Buat</h3><p>Pagi, senarai esok jadi hari ini. Satu peringatan sahaja, pada masa yang kau pilih.</p></li>
+    <li><h3>Tutup hari</h3><p>Malam, yang belum siap dibawa ke esok atau dilepaskan. Tiada yang bertukar merah.</p></li>
+  </ul>
+</div></section>
+
+<section class="band risk"><div class="in">
+  <div><h2>Risiko paling besar: transcript salah dengar</h2>
+    <p>Model yang aku cadangkan dilatih untuk pertuturan Malaysia dan muat dalam phone. Nombor ni datang daripada <a href="https://arxiv.org/abs/2612.02114">paper pembuatnya sendiri</a>, bukan ujian aku.</p>
+    <p>Penulisnya mengaku pertukaran BM dan English dalam satu ayat baru diuji pada sedikit perkataan. Bilik meeting yang besar mungkin lebih teruk. Sebab itu audio asal disimpan, dan ujian dengan rakaman meeting kau sendiri patut jadi kerja pertama.</p></div>
+  <div><p style="margin-bottom:16px">Perkataan salah pada benchmark Malaysia. Lebih pendek, lebih baik.</p>
+    <div class="bar"><span>Model cadangan, rakaman penuh<b>9.6%</b></span><i style="width:35.6%"></i></div>
+    <div class="bar"><span>Model cadangan, live<b>13.8%</b></span><i style="width:51.1%"></i></div>
+    <div class="bar"><span>Whisper terbaik bawah 50 MB<b>27.0%</b></span><i style="width:100%"></i></div></div>
+</div></section>
+
+<section class="band tech"><div class="in">
+  <h2>Semua tech stack ni percuma</h2>
+  <dl class="stackd">
+    <div><dt>Kotlin dan Jetpack Compose</dt><dd>Widget, Quick Settings dan rakaman masa skrin tutup semuanya fungsi asli Android.</dd></div>
+    <div><dt>Room (SQLite)</dt><dd>Semua task dan nota disimpan dalam phone. Tak perlu akaun atau server.</dd></div>
+    <div><dt><a href="https://github.com/k2-fsa/sherpa-onnx">sherpa-onnx</a></dt><dd>Enjin yang kesan suara dan jalankan transcript tanpa internet. Lesen Apache 2.0.</dd></div>
+    <div><dt><a href="https://huggingface.co/Scicom-intl/Tiny-Malaysian-STT-Transducer">Tiny-Malaysian-STT</a></dt><dd>Model BM, English, Mandarin dan Tamil, bawah 50 MB. Lesen Apache 2.0.</dd></div>
+    <div><dt>Android Studio dan kabel USB</dt><dd>Install terus ke phone kau. Cara ni <a href="https://developer.android.com/developer-verification/guides/faq">tak perlu pengesahan developer</a>.</dd></div>
+    <div><dt>Fail backup</dt><dd>Data offline hilang kalau phone hilang, jadi app perlu export fail yang kau simpan di tempat lain.</dd></div>
+  </dl>
+  <p class="out"><b>Tak masuk versi pertama:</b> akaun, cloud sync, ringkasan AI, label siapa bercakap, streak, tag, iPhone dan Windows.</p>
+</div></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), scr=$('scr'), view=$('view'), phone=$('phone');
+const EN={
+"Tangkap": "Capture",
+"Nota": "Notes",
+"Hari ini": "Today",
+"Esok": "Tomorrow",
+"Belum susun": "Unsorted",
+"Nanti": "Later",
+"Leret turun atau tap sini": "Swipe down or tap here",
+"Phone berkunci": "Phone locked",
+"Ada idea? Tulis sini": "Got an idea? Write it here",
+"Cakap idea": "Say an idea",
+"To-do hari ini": "Today's to-dos",
+"Tiada to-do untuk hari ini": "No to-dos today",
+"Unlock phone": "Unlock phone",
+"Quick Settings, phone masih berkunci": "Quick Settings, phone still locked",
+"Tangkap, unlock dulu": "Capture, unlock first",
+"Lampu suluh": "Flashlight",
+"Senyap": "Silent",
+"Tutup": "Close",
+"Yang kau letak untuk esok dah masuk sini.": "What you set for tomorrow is here now.",
+"Tap widget untuk buka Wap": "Tap the widget to open Wap",
+"Dah disimpan": "Saved",
+"Tulis idea": "Write an idea",
+"Apa yang ada dalam kepala?": "What's on your mind?",
+"Masukkan dalam to-do": "Add to to-do",
+"Tarikh": "Date",
+"Simpan nota": "Save as note",
+"Cakap": "Speak",
+"Phone masih berkunci. Nota tersembunyi.": "Phone still locked. Notes are hidden.",
+"Leret ke kanan untuk pindah ke esok. Tap teks untuk edit.": "Swipe right to move to tomorrow. Tap the text to edit.",
+"Esok pagi, semua ni masuk Hari ini.": "These move to Today in the morning.",
+"Idea yang kau belum letak di mana-mana. Tap untuk susun.": "Ideas you haven't sorted yet. Tap one to sort it.",
+"Tiada apa untuk hari ini. Tulis satu benda di Tangkap.": "Nothing for today. Write something in Capture.",
+"Esok masih kosong.": "Tomorrow is still empty.",
+"Semua idea dah ada tempat.": "Every idea has a place.",
+"Tetapan": "Settings",
+"Ikut tarikh": "By date",
+"Tiada apa lagi. Pilih Tarikh bila kau menulis.": "Nothing yet. Choose Date when you write.",
+"Berulang": "Repeating",
+"Belum ada to-do berulang.": "No repeating to-dos yet.",
+"Tambah to-do berulang": "Add repeating to-do",
+"Cari dalam semua nota": "Search all notes",
+"Cari nota": "Search notes",
+"Letak phone di tengah meja dan tekan Mula. Wap tulis bila orang bercakap, dan berhenti bila senyap.": "Put the phone in the middle of the table and press Start. Wap writes when people talk and pauses when it's quiet.",
+"Beritahu semua orang dulu yang meeting ni dirakam.": "Tell everyone first that this meeting is being recorded.",
+"Mula meeting": "Start meeting",
+"Simulasi. Mic kau tak digunakan.": "Simulation. Your mic is not used.",
+"Simulasi": "Simulation",
+"Tap ayat untuk jadikan task.": "Tap a sentence to make it a task.",
+"Tutup skrin": "Turn screen off",
+"Tamat": "End",
+"Ada orang bercakap": "Someone is talking",
+"Senyap, tak menulis apa-apa": "Quiet, not writing anything",
+"Tutup hari ini": "Close the day",
+"Yang ni belum siap. Nak buat apa?": "These aren't done. What next?",
+"Ke esok": "To tomorrow",
+"Lepaskan": "Let go",
+"Bawa semua ke esok": "Move all to tomorrow",
+"Hari ini dah ditutup. Esok pagi, senarai kau dah sedia.": "Today is closed. Your list will be ready in the morning.",
+"Tengok Esok": "See Tomorrow",
+"Wap sedang transcribe": "Wap is transcribing",
+"Tiada nota dengan perkataan tu.": "No notes with those words.",
+"Belum ada nota. Tulis di Tangkap dan pilih Nota.": "No notes yet. Write in Capture and choose Save as note.",
+"Pilih sekurang-kurangnya satu hari.": "Choose at least one day.",
+"Pilih hari ini atau tarikh selepasnya.": "Choose today or a later date.",
+"Bulan yang pendek guna hari terakhir.": "Shorter months use the last day.",
+"Sesiapa yang tengok phone kau boleh baca to-do ni.": "Anyone who sees your phone can read these.",
+"Sediakan dan uji lock screen": "Set up and test lock screen",
+"Kau perlu unlock phone sebelum menulis.": "You need to unlock the phone before writing.",
+"Ingatkan aku setiap hari pada": "Remind me every day at",
+"Salin backup": "Copy backup",
+"Dalam app sebenar, ini jadi fail yang kau boleh simpan di tempat lain.": "In the real app, this is a file you can keep somewhere else.",
+"Sediakan lock screen": "Set up lock screen",
+"Pilih jenama phone:": "Choose your phone brand:",
+"Edit Quick Settings dan tambah butang Tangkap.": "Edit Quick Settings and add the Capture button.",
+"Kunci phone dan uji.": "Lock the phone and test.",
+"Kunci dan uji": "Lock and test",
+"Nama menu boleh berbeza ikut versi.": "Menu names may differ by version.",
+"Tetapan lock screen Vivo belum disahkan, jadi ujian ni penting.": "Vivo's lock screen setting isn't confirmed, so this test matters.",
+"Kalau Tangkap tak keluar, guna widget selepas unlock.": "If Capture doesn't appear, use the widget after unlocking.",
+"App info, Other permissions: hidupkan Show on Lock screen.": "App info, Other permissions: turn on Show on Lock screen.",
+"Di tempat yang sama, hidupkan Display pop-up windows while running in the background, kalau ada.": "In the same place, turn on Display pop-up windows while running in the background, if it is there.",
+"Hidupkan Background autostart dan pilih No restrictions untuk bateri.": "Turn on Background autostart and choose No restrictions for battery.",
+"Settings, Notifications & Quick Settings, Quick Settings: hidupkan Access Quick Settings from Lock screen.": "Settings, Notifications & Quick Settings, Quick Settings: turn on Access Quick Settings from Lock screen.",
+"App info, Battery usage: benarkan Wap jalan di background.": "App info, Battery usage: allow Wap to run in the background.",
+"Pin Wap dalam recent apps.": "Pin Wap in recent apps.",
+"Settings, Applications, Autostart: hidupkan Wap.": "Settings, Applications, Autostart: turn on Wap.",
+"Battery, Background power consumption management: benarkan Wap.": "Battery, Background power consumption management: allow Wap.",
+"Kunci Wap dalam recent apps.": "Lock Wap in recent apps.",
+"Pilih tarikh": "Choose a date",
+"Batal": "Cancel",
+"Bila nak buat?": "When will you do it?",
+"Sabtu ni": "This Saturday",
+"Isnin depan": "Next Monday",
+"Simpan": "Save",
+"To-do berulang": "Repeating to-do",
+"Teks": "Text",
+"Apa yang perlu diulang?": "What needs repeating?",
+"Ikut hari": "By day",
+"Setiap bulan": "Monthly",
+"Setiap bulan pada": "Every month on the",
+"Hari bekerja": "Weekdays",
+"Setiap hari": "Every day",
+"Berhenti ulang": "Stop repeating",
+"Transcript meeting": "Meeting transcript",
+"Siap": "Done",
+"Tiada ayat dirakam.": "No sentences recorded.",
+"Audio asal disimpan bersama untuk semakan. Tap ayat untuk jadikan task.": "The original audio is kept so you can check it. Tap a sentence to make it a task.",
+"Jadikan to-do": "Make it a to-do",
+"Pindah ke": "Move to",
+"Jadikan berulang": "Make it repeat",
+"Langkau kali ini": "Skip this time",
+"Buang": "Delete",
+"Dah jadi task dalam Belum susun": "Now a task in Unsorted",
+"Disimpan dalam Belum susun": "Saved in Unsorted",
+"Disimpan dalam Nota": "Saved in Notes",
+"Tulis sesuatu dulu": "Write something first",
+"Pilih hari ini atau tarikh selepasnya": "Choose today or a later date",
+"Tulis to-do dulu": "Write the to-do first",
+"Pilih sekurang-kurangnya satu hari": "Choose at least one day",
+"Tak berulang lagi": "No longer repeating",
+"Dilangkau. Ia keluar semula nanti": "Skipped. It will come back",
+"Dibuang": "Deleted",
+"Task dibuang": "Task removed",
+"Masuk Belum susun": "Added to Unsorted",
+"Transcript masuk Nota": "Transcript saved in Notes",
+"Dilepaskan": "Let go",
+"Semua masuk Esok": "All moved to Tomorrow",
+"Backup disalin": "Backup copied",
+"Browser ni sekat salinan": "This browser blocked copying",
+"hari ini": "today",
+"esok": "tomorrow",
+"Ahad": "Sunday",
+"Isnin": "Monday",
+"Selasa": "Tuesday",
+"Rabu": "Wednesday",
+"Khamis": "Thursday",
+"Jumaat": "Friday",
+"Sabtu": "Saturday",
+"Januari": "January",
+"Februari": "February",
+"Mac": "March",
+"April": "April",
+"Mei": "May",
+"Jun": "June",
+"Julai": "July",
+"Ogos": "August",
+"September": "September",
+"Oktober": "October",
+"November": "November",
+"Disember": "December"
+};
+const T=(ms,en)=>S.lang==='en'?en??EN[ms]??ms:ms;
+const ord=n=>n+(n>10&&n<14?'th':['th','st','nd','rd'][n%10]||'th');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ic=p=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+const MIC=ic('M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3'), OK=ic('M5 12l5 5 9-10'), PEN=ic('M4 20l1-5L16 4l4 4L9 19z');
+const NAV=[['cap','Tangkap',PEN],['task','To-do',ic('M4 6l1 1 2-2M4 13l1 1 2-2M4 20l1 1 2-2M11 6h9M11 13h9M11 20h9')],['note','Nota',ic('M6 3h9l4 4v14H6zM10 11h5M10 15h5')],['meet','Meeting',MIC]];
+const NAME={today:'Hari ini',tomorrow:'Esok',inbox:'Belum susun',later:'Nanti',note:'Nota'};
+const SCENES=[['shower','Baru keluar bilik mandi','7:12'],['morning','Pagi esoknya','8:05'],['meeting','Dalam meeting','14:30'],['night','Malam','21:45']];
+const BRAND={Xiaomi:['App info, Other permissions: hidupkan Show on Lock screen.','Di tempat yang sama, hidupkan Display pop-up windows while running in the background, kalau ada.','Hidupkan Background autostart dan pilih No restrictions untuk bateri.'],
+Oppo:['Settings, Notifications & Quick Settings, Quick Settings: hidupkan Access Quick Settings from Lock screen.','App info, Battery usage: benarkan Wap jalan di background.','Pin Wap dalam recent apps.'],
+Vivo:['Settings, Applications, Autostart: hidupkan Wap.','Battery, Background power consumption management: benarkan Wap.','Kunci Wap dalam recent apps.']};
+const VOICE='Buat video pendek pasal cara aku susun meja kerja';
+const TALK=['Okay, kita start. First sekali, update pasal launch.','Landing page dah siap, tinggal tunggu copy dari Mira.',null,'Boleh tak kita dapat copy tu sebelum hari Khamis?','Boleh, nanti aku follow up dengan Mira petang ni.',null,'Untuk budget iklan, aku rasa kita hold dulu sampai minggu depan.','Setuju. Siapa nak buat report untuk client?','Aku buat. Draft aku hantar hari Jumaat.'];
+const src=(u,t)=>`<li><a href="${u}">${t}</a></li>`;
+const WHY={
+ls:['Kenapa mula dari lock screen','<p>Idea lebih banyak muncul masa buat benda yang sederhana menarik, macam mandi atau berjalan. Waktu tu tangan kau basah dan phone masih berkunci.</p><p>Jadi kad Wap keluar di lock screen, dan kau terus tulis tanpa PIN. Kalau tak nak, tutup suisnya dalam Tetapan. To-do kau hanya ditunjuk kalau kau benarkan.</p><p>Xiaomi boleh sekat app di lock screen walaupun Android benarkan. Sebab tu ada persediaan ikut jenama dalam Tetapan, dan widget sebagai jalan kedua. Ini belum diuji pada phone sebenar.</p>',[['https://news.virginia.edu/node/355131','Kajian "shower effect" 2022, University of Virginia. Aku tak jumpa kajian ulangan bebas.'],['https://developer.android.com/reference/android/service/quicksettings/TileService','Butang Quick Settings, Android Developers'],['https://github.com/hiennguyen92/flutter_callkit_incoming/issues/667','Laporan sekatan lock screen Xiaomi'],['https://dontkillmyapp.com/','Sekatan background ikut jenama']]],
+home:['Widget untuk bila phone dah unlock','<p>Ini jalan kedua kalau phone kau sekat Tangkap di lock screen. Unlock, tap widget, terus tulis.</p><p>Tap mic kalau tangan basah dan susah nak menaip.</p>',[]],
+cap:['Kenapa skrin ni kosong','<p>Tiada tajuk, kategori atau tarikh untuk diisi. Tulis dulu, fikir kemudian. Tutup app pun tak apa, idea tu dah ada dalam Belum susun.</p><p>Satu tap terus jadikan idea tu to-do untuk hari ini, esok atau tarikh lain. Dalam eksperimen, buat rancangan khusus menghilangkan gangguan fikiran daripada benda yang belum siap.</p><p>Teori "lalu pintu terus lupa" popular, tapi kajian 2021 gagal dapat kesan yang sama. Yang selamat: catat sebelum perhatian beralih.</p>',[['https://pubmed.ncbi.nlm.nih.gov/21688924/','Masicampo dan Baumeister, 2011'],['https://pmc.ncbi.nlm.nih.gov/articles/PMC7938580','Kajian pintu dan lupa, 2021']]],
+task:['Kenapa tiada streak dan warna merah','<p>Tertinggal sekali tak merosakkan pembentukan tabiat, jadi app ni tak hukum kau dengan streak yang putus.</p><p>Senarai tertunggak yang merah dikatakan buat orang elak buka app. Sumbernya blog, jadi anggap ini tekaan yang munasabah.</p><p>Peringatan cuma sekali sehari, pada masa yang kau pilih.</p><p>To-do berulang pun sama: kalau tertinggal, ia tunggu sebagai satu benda, tak bertimbun jadi dua.</p>',[['https://pmc.ncbi.nlm.nih.gov/articles/PMC3505409/','Ulasan tentang pembentukan tabiat, 2012'],['https://goalsandprogress.com/why-task-systems-fail/','Kenapa sistem task gagal (blog)']]],
+note:['Kenapa nota di page lain','<p>Task perlu dibuat. Nota cuma perlu dijumpai semula. Kalau bercampur, senarai hari ini jadi panjang dan kau malas tengok.</p><p>Peringatan di luar kepala memang membantu ingatan. Carian di sini tengok semua nota, termasuk isi transcript meeting.</p>',[['https://pmc.ncbi.nlm.nih.gov/articles/PMC9971128','Ulasan Gilbert dan rakan-rakan, 2022']]],
+meet:['Kenapa kena tekan Mula','<p>Android tak benarkan app mula guna mic dari background. Lepas satu tap, app boleh terus jalan walaupun skrin tutup.</p><p>App kesan sendiri bila orang bercakap dan skip masa senyap. Tap satu ayat untuk jadikan task sebelum kau lupa.</p><p>Transcript dan butang Cakap di sini simulasi. Prototype ni tak guna mic kau.</p>',[['https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start','Peraturan mic background, Android Developers']]],
+night:['Kenapa tanya waktu malam','<p>Benda yang belum siap perlukan keputusan kecil: bila nak buat, atau tak payah buat. "Lepaskan" pun satu jawapan yang sah.</p><p>Tiada app boleh jamin orang terus guna. Penanda aras industri untuk app produktiviti cuma sekitar 8 hingga 18% pada hari ke-30. Jadi penjagaan harian mesti pendek.</p>',[['https://uxcam.com/blog/mobile-app-retention-benchmarks/','Penanda aras retention, UXCam']]]};
+const HARI=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'],BLN=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const on=o=>{const d=new Date(S.base);d.setDate(d.getDate()+o);return d};
+const full=o=>{const d=on(o);return `${T(HARI[d.getDay()])}, ${d.getDate()} ${T(BLN[d.getMonth()])}${d.getFullYear()===on(S.day).getFullYear()?'':' '+d.getFullYear()}`};
+const short=o=>{const d=on(o);return `${d.getDate()} ${T(BLN[d.getMonth()]).slice(0,3)}`};
+const seed=()=>({lang:'ms',base:Date.now(),day:0,n:20,scr:'ls',locked:true,brand:'Xiaomi',tab:'today',scene:'shower',q:'',draft:null,sheet:null,remind:'08:00',rec:null,lk:true,lkTodo:false,reps:[{id:19,t:'Keluarkan tong sampah',days:[2],last:-1},{id:18,t:'Bayar sewa rumah',days:[],dom:1,last:-1}],items:[
+{id:8,d:0,w:'later',o:3,t:'Hantar kereta servis'},
+{id:1,d:-1,w:'today',t:'Bayar bil internet'},{id:2,d:-1,w:'today',t:'Balas email Mira pasal copy landing page'},{id:3,d:-2,w:'today',t:'Beli syampu',done:true},
+{id:4,d:0,w:'tomorrow',t:'Hantar baju ke dobi'},{id:5,d:-3,w:'inbox',t:'App yang ingatkan resipi ikut barang dalam peti ais'},
+{id:6,d:-2,w:'note',t:'Idea nama kucing: Tauhu, Mentega, Sambal'},{id:7,d:-5,w:'note',t:'Buku yang Farid cadang: Atomic Habits. Pinjam dulu, jangan beli.'}]});
+let S=seed(), undo=null, tt=0, wiped=null, vt=0, moved=false, opener=null;
+const find=id=>S.items.find(x=>x.id===id), snap=()=>undo=JSON.stringify([S.items,S.reps]);
+const mmss=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const add=(t,w,x)=>{const i={id:S.n++,d:S.day,w,t,...x};S.items.push(i);return i};
+
+// ulangan: satu salinan sahaja setiap senarai, supaya yang tertinggal tak bertimbun
+// tarikh 29-31 guna hari terakhir bila bulan pendek
+const due=(p,o)=>{const d=on(o);return p.dom?d.getDate()===Math.min(p.dom,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()):p.days.includes(d.getDay())};
+const often=p=>p.dom?T(`Setiap ${p.dom} hb`,`Every month on the ${ord(p.dom)}`):oftenD(p.days);
+const oftenD=d=>d.length===7?T('Setiap hari'):[...d].sort().join()==='1,2,3,4,5'?T('Hari bekerja'):T('Setiap ','Every ')+[1,2,3,4,5,6,0].filter(x=>d.includes(x)).map(x=>T(HARI[x])).join(', ');
+const next=p=>{let o=S.day;while(!due(p,o))o++;return o===S.day?T('hari ini'):o===S.day+1?T('esok'):full(o)};
+const iso=o=>{const d=on(o);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const off=v=>{const [y,m,d]=v.split('-').map(Number),b=on(0);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(b.getFullYear(),b.getMonth(),b.getDate()))/864e5)};
+const nextDow=w=>{let o=S.day+1;while(on(o).getDay()!==w)o++;return o};
+function ensure(){for(const i of list('later'))if(i.o<=S.day+1){i.w=i.o<=S.day?'today':'tomorrow';if(i.rid)S.items=S.items.filter(x=>x===i||x.rid!==i.rid||x.w!==i.w)}
+ for(const p of S.reps)for(const [w,o] of [['today',S.day],['tomorrow',S.day+1]])if(due(p,o)&&p.last<o){p.last=o;if(!S.items.some(i=>i.rid===p.id&&i.w===w))add(p.t,w,{rid:p.id})}}
+function newDay(){S.day++;S.items=S.items.filter(i=>!((i.w==='today'||i.w==='later')&&i.done));const left=new Set(list('today').map(i=>i.rid).filter(Boolean));
+ S.items=S.items.filter(i=>!(i.w==='tomorrow'&&left.has(i.rid)));list('tomorrow').forEach(i=>i.w='today');ensure()}
+
+function toast(m,u){clearTimeout(tt);$('toast').innerHTML=`<span>${esc(m)}</span>`+(u?`<button data-a="undo">Undo</button>`:'');$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,6000)}
+function wipe(){view.classList.remove('clear');void view.offsetWidth;view.classList.add('clear');setTimeout(()=>view.classList.remove('clear'),650)}
+
+const rep=i=>S.reps.find(p=>p.id===i.rid);
+const row=i=>`<li class="under" data-n="${T('Ke esok')}"><div class="row ${i.done?'done':''} ${wiped===i.id?'clear':''}" data-id="${i.id}"><button class="tick" data-a="tick" data-v="${i.id}" aria-pressed="${!!i.done}" aria-label="${T('Siap')}: ${esc(i.t)}"><i>${OK}</i></button><button class="txt" data-a="open" data-v="${i.id}">${esc(i.t)}${i.w==='inbox'?`<small>${T('Ditulis','Written')} ${short(i.d)}</small>`:i.w==='later'?`<small>${full(i.o)}</small>`:rep(i)?`<small>${often(rep(i))}</small>`:''}</button></div></li>`;
+const line=(l,k,src)=>{const on=S.items.some(i=>i.id===l.tid);return `<button class="ln" data-a="line" data-v="${k}" data-src="${src}" aria-pressed="${on}">${esc(l.t)}${on?`<small>${T('Dah jadi task dalam Belum susun')}</small>`:''}</button>`};
+const list=w=>S.items.filter(i=>i.w===w);
+
+const V={
+ls(){return `<button class="pull" id="pull" data-a="go" data-v="qs">${T('Leret turun atau tap sini')}</button><div class="clock">${clock()}</div><p class="day">${full(S.day)}<br>${T('Phone berkunci')}</p>${S.lk?`<div class="wid"><button data-a="go" data-v="cap">${T('Ada idea? Tulis sini')}</button><button class="main" data-a="voice" aria-label="${T('Cakap idea')}">${MIC}</button></div>${S.lkTodo?`<ul class="lkl" aria-label="${T('To-do hari ini')}">${list('today').filter(i=>!i.done).slice(0,3).map(i=>`<li>${esc(i.t)}</li>`).join('')||`<li>${T('Tiada to-do untuk hari ini')}</li>`}</ul>`:''}`:''}<button class="plain" data-a="unlock">${T('Unlock phone')}</button>`},
+qs(){return `<p style="font-weight:600">${T('Quick Settings, phone masih berkunci')}</p><div class="qs"><button data-a="${S.lk?'go':'unlockcap'}" data-v="cap">${PEN}${S.lk?T('Tangkap'):T('Tangkap, unlock dulu')}</button><span>Wi-Fi</span><span>Bluetooth</span><span>${T('Lampu suluh')}</span><span>${T('Senyap')}</span></div><button class="plain" data-a="go" data-v="ls">${T('Tutup')}</button>`},
+home(){const m=S.scene==='morning';return `<div class="clock">${clock()}</div><p class="day">${full(S.day)}</p>
+${m?`<button class="notif" data-a="tab" data-v="today"><b>${T('Tengok Hari ini','Check Today')}</b><br>${T('Yang kau letak untuk esok dah masuk sini.')}</button>`:''}
+<div class="wid"><button data-a="go" data-v="cap">${T('Ada idea? Tulis sini')}</button><button class="main" data-a="voice" aria-label="${T('Cakap idea')}">${MIC}</button></div>
+<p class="small">${T('Tap widget untuk buka Wap')}</p>`},
+cap(){const d=find(S.draft);return `<div class="top"><h2>${T('Tangkap')}</h2><span class="small" id="saved">${d?T('Dah disimpan'):''}</span></div>
+<textarea class="write" id="write" aria-label="${T('Tulis idea')}" placeholder="${T('Apa yang ada dalam kepala?')}">${d?esc(d.t):''}</textarea>
+<p class="lab" id="lt1">${T('Masukkan dalam to-do')}</p><div class="put" role="group" aria-labelledby="lt1" style="margin-top:0"><button class="main" data-a="put" data-v="today">${T('Hari ini')}</button><button class="main" data-a="put" data-v="tomorrow">${T('Esok')}</button><button class="main" data-a="put" data-v="later">${T('Tarikh')}</button></div>
+<div class="two" style="margin-top:8px"><button class="sub" data-a="put" data-v="note">${T('Simpan nota')}</button><button class="sub voice" data-a="voice">${MIC}<span>${T('Cakap')}</span></button></div>${S.locked?`<div class="shut"><span class="small">${T('Phone masih berkunci. Nota tersembunyi.')}</span><button class="link" data-a="unlock">Unlock</button></div>`:''}`},
+task(){const L=list(S.tab),hint={today:T('Leret ke kanan untuk pindah ke esok. Tap teks untuk edit.'),tomorrow:T('Esok pagi, semua ni masuk Hari ini.'),inbox:T('Idea yang kau belum letak di mana-mana. Tap untuk susun.')}[S.tab],
+em={today:T('Tiada apa untuk hari ini. Tulis satu benda di Tangkap.'),tomorrow:T('Esok masih kosong.'),inbox:T('Semua idea dah ada tempat.')}[S.tab];
+return `<div class="top"><div><h2>${T(NAME[S.tab])}</h2>${S.tab==='inbox'||S.tab==='later'?'':`<p class="date">${full(S.day+(S.tab==='tomorrow'))}</p>`}</div><button data-a="set">${T('Tetapan')}</button></div><div class="seg">${['today','tomorrow','inbox','later'].map(t=>`<button data-a="tab" data-v="${t}" aria-pressed="${S.tab===t}">${T(NAME[t])}</button>`).join('')}</div>
+${S.tab==='later'?`<h3 class="sec">${T('Ikut tarikh')}</h3>${L.length?`<ul>${L.sort((a,b)=>a.o-b.o).map(row).join('')}</ul>`:`<p class="dim" style="margin-bottom:10px">${T('Tiada apa lagi. Pilih Tarikh bila kau menulis.')}</p>`}<h3 class="sec">${T('Berulang')}</h3>${S.reps.map(p=>`<button class="note" data-a="rep" data-v="${p.id}"><b>${esc(p.t)}</b><span class="small">${often(p)}. ${T('Seterusnya','Next:')} ${next(p)}</span></button>`).join('')||`<p class="empty">${T('Belum ada to-do berulang.')}</p>`}<button class="main" data-a="rep" data-v="new">${T('Tambah to-do berulang')}</button>`:L.length?`<ul>${L.map(row).join('')}</ul><p class="small">${hint}</p>`:`<p class="empty">${em}</p>`}`},
+note(){return `<div class="top"><h2>${T('Nota')}</h2></div><input class="find" id="find" type="search" placeholder="${T('Cari dalam semua nota')}" aria-label="${T('Cari nota')}" value="${esc(S.q)}"><div id="found">${notes()}</div>`},
+meet(){const r=S.rec;if(!r)return `<div class="top"><h2>Meeting</h2></div><div class="wave" aria-hidden="true">${`<i></i>`.repeat(17)}</div><p style="margin:14px 0">${T('Letak phone di tengah meja dan tekan Mula. Wap tulis bila orang bercakap, dan berhenti bila senyap.')}</p><p class="dim">${T('Beritahu semua orang dulu yang meeting ni dirakam.')}</p><button class="main" style="margin-top:auto;min-height:64px;font-size:18px" data-a="start">${T('Mula meeting')}</button><p class="small" style="margin-top:10px;text-align:center">${T('Simulasi. Mic kau tak digunakan.')}</p>`;
+return `<div class="top"><h2 id="tm">${mmss(r.s)}</h2><span class="small">${T('Simulasi')}</span></div><div id="wv" class="${r.talk?'talk':''}"><div class="wave" aria-hidden="true">${`<i></i>`.repeat(17)}</div><p class="dim" id="ws" style="text-align:center">${wst()}</p></div>
+<div class="lines" id="lines">${r.lines.map((l,k)=>line(l,k,'rec')).join('')}<p class="part dim" id="part">${esc(r.part)}</p></div><p class="small" style="margin-bottom:8px">${T('Tap ayat untuk jadikan task.')}</p><div class="two"><button class="sub" data-a="lock">${T('Tutup skrin')}</button><button class="main" data-a="stop">${T('Tamat')}</button></div>`},
+night(){const L=list('today').filter(i=>!i.done);return `<div class="top"><div><h2>${T('Tutup hari ini')}</h2><p class="date">${full(S.day)}</p></div></div>${L.length?`<p style="margin-bottom:12px">${T('Yang ni belum siap. Nak buat apa?')}</p><ul>${L.map(i=>`<li class="note"><b>${esc(i.t)}</b><div class="two" style="margin-top:10px"><button class="main" data-a="carry" data-v="${i.id}">${T('Ke esok')}</button><button class="sub" data-a="drop" data-v="${i.id}">${T('Lepaskan')}</button></div></li>`).join('')}</ul>${L.length>1?`<button class="link" data-a="carryall">${T('Bawa semua ke esok')}</button>`:''}`:`<p class="empty">${T('Hari ini dah ditutup. Esok pagi, senarai kau dah sedia.')}</p><button class="main" data-a="tab" data-v="tomorrow">${T('Tengok Esok')}</button>`}`},
+lock(){return `<div class="clock">${clock()}</div><p class="day">${full(S.day)}<br>${T('Skrin tutup, transcript terus jalan','Screen off, still transcribing')}</p><button class="notif" data-a="go" data-v="meet"><b>${T('Wap sedang transcribe')}</b><br><span id="lt">${mmss(S.rec?.s||0)}</span>, ${T('tap untuk buka semula','tap to reopen')}</button>`}
+};
+const clock=()=>SCENES.find(s=>s[0]===S.scene)[2];
+const wst=()=>S.rec.talk?T('Ada orang bercakap'):T('Senyap, tak menulis apa-apa');
+function notes(){const q=S.q.trim().toLowerCase(),L=list('note').filter(i=>(i.t+' '+(i.lines||[]).map(l=>l.t).join(' ')).toLowerCase().includes(q)).reverse();
+return L.map(i=>`<button class="note" data-a="open" data-v="${i.id}"><b>${esc(i.t)}</b><span class="small">${short(i.d)}${i.lines?`, ${i.at}. ${mmss(i.s)} ${T('minit','min')}, ${i.lines.length} ${T('ayat','sentences')}`:''}</span></button>`).join('')||`<p class="empty">${q?T('Tiada nota dengan perkataan tu.'):T('Belum ada nota. Tulis di Tangkap dan pilih Nota.')}</p>`}
+
+const cur=s=>s.m?{days:[],dom:s.dom}:{days:s.days,dom:null};
+const repT=()=>{const s=S.sheet,p=cur(s);return p.dom||p.days.length?`${often(p)}. ${T('Seterusnya','Next:')} ${next(p)}.${p.dom>28?' '+T('Bulan yang pendek guna hari terakhir.'):''}`:T('Pilih sekurang-kurangnya satu hari.')};
+const whenT=()=>{const v=S.sheet.v,o=v?off(v):NaN;return !(o>=S.day)?T('Pilih hari ini atau tarikh selepasnya.'):T(`Masuk Hari ini pada ${full(o)}.`,`Moves to Today on ${full(o)}.`)};
+function sheet(){const s=S.sheet,el=$('sheet');[scr,$('nav'),$('live')].forEach(e=>e.inert=!!s);el.hidden=!s;if(!s){el.innerHTML='';return}
+if(s.k==='set'){el.innerHTML=`<div role="dialog" aria-modal="true" aria-label="${T('Tetapan')}"><div class="top"><h3>${T('Tetapan')}</h3><button data-a="close">${T('Tutup')}</button></div><div class="seg b2" role="group" aria-label="Bahasa / Language"><button data-a="lang" data-v="ms" aria-pressed="${S.lang==='ms'}">Bahasa Melayu</button><button data-a="lang" data-v="en" aria-pressed="${S.lang==='en'}">English</button></div><label class="sw2">${T('Tunjuk Wap di lock screen','Show Wap on lock screen')}<input type="checkbox" role="switch" id="lk" ${S.lk?'checked':''}></label>${S.lk?`<label class="sw2">${T('Tunjuk to-do hari ini sekali',"Also show today's to-dos")}<input type="checkbox" role="switch" id="lkTodo" ${S.lkTodo?'checked':''}></label><p class="small">${T('Sesiapa yang tengok phone kau boleh baca to-do ni.')}</p><button class="sub" data-a="setup" style="width:100%;margin-block:8px 14px">${T('Sediakan dan uji lock screen')}</button>`:`<p class="small" style="margin-bottom:14px">${T('Kau perlu unlock phone sebelum menulis.')}</p>`}<label class="sw2">${T('Ingatkan aku setiap hari pada')}<input type="time" id="remind" value="${S.remind}" required></label><button class="sub" data-a="backup" style="width:100%;margin-top:12px">${T('Salin backup')}</button><p class="small" style="margin-top:8px">${T('Dalam app sebenar, ini jadi fail yang kau boleh simpan di tempat lain.')}</p></div>`;return}
+if(s.k==='setup'){el.innerHTML=`<div role="dialog" aria-modal="true" aria-label="${T('Sediakan lock screen')}"><div class="top"><h3>${T('Sediakan lock screen')}</h3><button data-a="close">${T('Tutup')}</button></div><p style="margin-bottom:10px">${T('Pilih jenama phone:')}</p><div class="seg b3">${Object.keys(BRAND).map(b=>`<button data-a="brand" data-v="${b}" aria-pressed="${S.brand===b}">${b}</button>`).join('')}</div><ol class="steps"><li>${T('Edit Quick Settings dan tambah butang Tangkap.')}</li>${BRAND[S.brand].map(t=>`<li>${esc(T(t))}</li>`).join('')}<li>${T('Kunci phone dan uji.')}</li></ol><p class="small">${T('Nama menu boleh berbeza ikut versi.')}${S.brand==='Vivo'?' '+T('Tetapan lock screen Vivo belum disahkan, jadi ujian ni penting.'):''} ${T('Kalau Tangkap tak keluar, guna widget selepas unlock.')}</p><button class="main" data-a="test" style="width:100%;margin-top:12px">${T('Kunci dan uji')}</button></div>`;return}
+if(s.k==='date'){el.innerHTML=`<div role="dialog" aria-modal="true" aria-label="${T('Pilih tarikh')}"><div class="top"><h3>${T('Pilih tarikh')}</h3><button data-a="close">${T('Batal')}</button></div><label class="lab" for="when">${T('Bila nak buat?')}</label><input class="pick" type="date" id="when" min="${iso(S.day)}" value="${s.v}"><div class="two"><button class="sub" data-a="when" data-v="${iso(nextDow(6))}">${T('Sabtu ni')}</button><button class="sub" data-a="when" data-v="${iso(nextDow(1))}">${T('Isnin depan')}</button></div><p class="dim" id="whn" style="margin-block:12px">${whenT()}</p><button class="main" data-a="savedate" style="width:100%">${T('Simpan')}</button></div>`;return}
+if(s.k==='rep'){const D=s.days;el.innerHTML=`<div role="dialog" aria-modal="true" aria-label="${T('To-do berulang')}"><div class="top"><h3>${T('To-do berulang')}</h3><button data-a="close">${T('Batal')}</button></div><textarea id="edit" aria-label="${T('Teks')}" placeholder="${T('Apa yang perlu diulang?')}" style="min-height:76px">${esc(s.t)}</textarea><div class="seg b2" style="margin-bottom:10px"><button data-a="mode" data-v="" aria-pressed="${!s.m}">${T('Ikut hari')}</button><button data-a="mode" data-v="1" aria-pressed="${!!s.m}">${T('Setiap bulan')}</button></div>${s.m?`<label class="lab" for="dom">${T('Setiap bulan pada')}</label><select class="pick" id="dom">${Array.from({length:31},(_,k)=>`<option value="${k+1}" ${s.dom===k+1?'selected':''}>${T(k+1+' hb',ord(k+1))}</option>`).join('')}</select>`:`<div class="days">${[1,2,3,4,5,6,0].map(d=>`<button class="${D.includes(d)?'main':'sub'}" data-a="day" data-v="${d}" aria-pressed="${D.includes(d)}" aria-label="${T(HARI[d])}">${T(HARI[d]).slice(0,3)}</button>`).join('')}</div><div class="two"><button class="sub" data-a="days" data-v="1,2,3,4,5">${T('Hari bekerja')}</button><button class="sub" data-a="days" data-v="0,1,2,3,4,5,6">${T('Setiap hari')}</button></div>`}<p class="small" id="rn" style="margin-block:10px">${repT()}</p><button class="main" data-a="saverep" style="width:100%">${T('Simpan')}</button>${s.rid?`<button class="link" data-a="delrep" style="margin-top:8px">${T('Berhenti ulang')}</button>`:''}</div>`;return}
+const i=find(s.id);if(!i){S.sheet=null;return sheet()}
+el.innerHTML=`<div role="dialog" aria-modal="true" aria-label="${i.lines?T('Transcript meeting'):'Edit'}"><div class="top"><h3>${i.lines?'Transcript':T(NAME[i.w])}</h3><button data-a="close">${T('Siap')}</button></div><textarea id="edit" aria-label="${T('Teks')}" ${i.lines?'style="min-height:56px"':''}>${esc(i.t)}</textarea>
+<p class="small">${i.lines?`${T('Dirakam','Recorded')} ${full(i.d)}, ${i.at}`:`${T('Ditulis','Written')} ${full(i.d)}`}</p>${i.lines?`<p class="small">${T('Audio asal disimpan bersama untuk semakan. Tap ayat untuk jadikan task.')}</p>${i.lines.map((l,k)=>line(l,k,'note')).join('')||`<p class="empty">${T('Tiada ayat dirakam.')}</p>`}`:`<p class="lab">${i.w==='note'?T('Jadikan to-do'):T('Pindah ke')}</p><div class="two">${['today','tomorrow','later','note'].map(w=>`<button class="${i.w===w?'main':'sub'}" data-a="move" data-v="${w}">${w==='later'?(i.w==='later'?short(i.o):T('Pilih tarikh')):T(NAME[w])}</button>`).join('')}</div>`}
+${i.lines?'':`<button class="sub" data-a="rep" data-v="${i.rid&&rep(i)?i.rid:'item'}" style="width:100%;margin-top:8px">${rep(i)?`${T('Ulang','Repeats')}: ${often(rep(i))}`:T('Jadikan berulang')}</button>`}<button class="link" data-a="del" style="margin-top:8px">${rep(i)?T('Langkau kali ini'):T('Buang')}</button></div>`}
+
+function why(){const w=WHY[{lock:'meet',qs:'ls'}[S.scr]||S.scr];$('why').innerHTML=`<h2>${w[0]}</h2>${w[1]}<ul>${w[2].map(x=>src(...x)).join('')}</ul>`}
+function live(){const r=S.rec,on=r&&!S.locked&&!['meet','lock'].includes(S.scr);$('live').hidden=!on;if(on)$('live').textContent=`${T('Meeting sedang jalan','Meeting running')} ${mmss(r.s)}`}
+function draw(focus){
+ const f=document.activeElement,key=f&&view.contains(f)&&f.dataset.a?`[data-a="${f.dataset.a}"]`+(f.dataset.v?`[data-v="${f.dataset.v}"]`:''):null;
+ const inS=f&&$('sheet').contains(f),st=S._s===S.scr?scr.scrollTop:0;S._s=S.scr;
+ const bare=S.locked||S.scr==='home'||S.scr==='lock';
+ view.lang=S.lang;phone.className='phone '+({cap:'fogged',home:'homebg',ls:'homebg',qs:'homebg',lock:'lockbg'}[S.scr]||'');
+ $('clk').textContent=clock();scr.innerHTML=V[S.scr]();$('nav').hidden=bare;
+ $('nav').innerHTML=NAV.map(n=>`<button data-a="go" data-v="${n[0]}" ${S.scr===n[0]||(S.scr==='night'&&n[0]==='task')?'aria-current="page"':''}>${n[2]}${T(n[1])}</button>`).join('');
+ $('scenes').innerHTML=SCENES.map(s=>`<li><button data-scene="${s[0]}" aria-pressed="${S.scene===s[0]}">${s[1]}</button></li>`).join('');
+ sheet();why();live();scr.scrollTop=st;wiped=null;
+ const ln=$('lines');if(ln)ln.scrollTop=1e6;
+ if(focus)$(focus)?.focus({preventScroll:true});else if(key)(inS?$('sheet'):view).querySelector(key)?.focus({preventScroll:true});
+}
+function leave(){stopVoice();if(S.scr==='cap'&&S.draft){S.draft=null;toast(T('Disimpan dalam Belum susun'))}}
+function go(s){if(s!==S.scr){leave();$('toast').hidden=!$('toast').textContent.startsWith(T('Disimpan dalam Belum susun'))}S.sheet=null;S.scr=s;draw(s==='cap'?'write':null)}
+function draft(t){const d=find(S.draft);if(!t.trim()){if(d)S.items=S.items.filter(i=>i!==d);S.draft=null}else if(d)d.t=t;else S.draft=add(t,'inbox').id;const s=$('saved');if(s)s.textContent=S.draft?T('Dah disimpan'):''}
+function stopVoice(){clearInterval(vt);vt=0}
+function voice(){if(vt)return stopVoice();if(S.scr!=='cap')go('cap');const w=$('write'),base=w.value.trim()?w.value.trimEnd()+'\n':'',ws=VOICE.split(' ');let k=0;
+ vt=setInterval(()=>{const e=$('write');if(!e||k>=ws.length)return stopVoice();e.value=base+ws.slice(0,++k).join(' ');draft(e.value)},190)}
+
+function tick(){const r=S.rec;if(!r)return;r.n++;r.s=r.n/5|0;
+ if(r.wait>0)r.wait--;else{const t=TALK[r.i];if(t===undefined)r.talk=false;else if(t===null){r.talk=false;r.wait=14;r.i++}
+ else{r.talk=true;const w=t.split(' ');r.part=w.slice(0,++r.w).join(' ');if(r.w>=w.length){r.lines.push({t});r.part='';r.w=0;r.i++;r.wait=3;
+  if(S.scr==='meet'){const p=$('part');p.insertAdjacentHTML('beforebegin',line(r.lines.at(-1),r.lines.length-1,'rec'))}}}}
+ if(S.scr==='meet'){$('tm').textContent=mmss(r.s);$('wv').className=r.talk?'talk':'';const w=$('ws');if(w.textContent!==wst())w.textContent=wst();const L=$('lines'),end=L.scrollHeight-L.scrollTop-L.clientHeight<90;$('part').textContent=r.part;if(end)L.scrollTop=1e6}
+ if($('lt'))$('lt').textContent=mmss(r.s);live()}
+setInterval(tick,200);
+
+function moveTo(id,w){snap();const i=find(id);if(i.rid)S.items=S.items.filter(x=>x===i||x.rid!==i.rid||x.w!==w);if(w==='note')delete i.rid;i.w=w;i.done=false;toast(w==='note'?T('Disimpan dalam Nota'):T(`Masuk to-do ${NAME[w]}`,`Added to ${T(NAME[w])}`),1)}
+function closeSheet(){S.sheet=null;draw();if(opener)scr.querySelector(opener)?.focus({preventScroll:true})}
+const A={
+go:go,tab(v){S.tab=v;if(S.scr!=='task')go('task');else draw()},voice:()=>voice(),
+put(w){stopVoice();if(!S.draft){toast(T('Tulis sesuatu dulu'));$('write').focus();return}const id=S.draft;if(w==='later')return A.date(id);S.draft=null;moveTo(id,w);draw('write');wipe()},
+tick(v){const i=find(+v);i.done=!i.done;if(i.done)wiped=i.id;draw()},
+open(v){opener=`[data-a="open"][data-v="${v}"]`;S.sheet={k:'item',id:+v};draw('edit')},
+set(){$('toast').hidden=true;opener='[data-a="set"]';S.sheet={k:'set'};draw('remind')},close:closeSheet,lang(v){S.lang=v;draw()},
+rep(v){const p=S.reps.find(x=>x.id===+v),i=v==='item'?find(S.sheet.id):null;if(!S.sheet)opener=`[data-a="rep"][data-v="${v}"]`;$('toast').hidden=true;
+ S.sheet={k:'rep',rid:p?.id,from:i?.id,t:(p||i)?.t||'',days:p?[...p.days]:[],m:!!p?.dom,dom:p?.dom||on(S.day).getDate()};draw(v==='new'?'edit':null);if(v!=='new')$('sheet').querySelector('[data-a=mode][aria-pressed=true]').focus({preventScroll:true})},
+mode(v){S.sheet.m=!!v;draw()},
+date(id){const i=find(id);$('toast').hidden=true;S.sheet={k:'date',id,v:iso(i.w==='later'?i.o:S.day+2)};draw('when')},when(v){S.sheet.v=v;draw()},
+savedate(){const {id,v}=S.sheet,o=v?off(v):NaN;if(!(o>=S.day))return toast(T('Pilih hari ini atau tarikh selepasnya'));const cap=S.draft===id;S.sheet=null;S.draft=cap?null:S.draft;
+ snap();const u=undo;moveTo(id,'later');undo=u;find(id).o=o;ensure();toast(T(`Masuk to-do ${full(o)}`,`Added for ${full(o)}`),1);draw(cap?'write':null);if(cap)wipe()},
+day(d){const D=S.sheet.days,k=D.indexOf(+d);k<0?D.push(+d):D.splice(k,1);draw()},days(v){S.sheet.days=v.split(',').map(Number);draw()},
+saverep(){const s=S.sheet;if(!s.t.trim())return toast(T('Tulis to-do dulu'));const c=cur(s);if(!c.dom&&!c.days.length)return toast(T('Pilih sekurang-kurangnya satu hari'));snap();
+ let p=S.reps.find(x=>x.id===s.rid);if(!p)S.reps.push(p={id:S.n++});Object.assign(p,{t:s.t.trim(),...c,last:S.day-1});
+ S.items=S.items.filter(i=>i.id!==s.from&&!(i.rid===p.id&&!i.done));ensure();S.sheet=null;toast(`${often(p)}. ${T('Seterusnya','Next:')} ${next(p)}`,1);draw()},
+delrep(){snap();const id=S.sheet.rid;S.reps=S.reps.filter(p=>p.id!==id);S.items=S.items.filter(i=>!(i.rid===id&&i.w==='tomorrow'));S.sheet=null;toast(T('Tak berulang lagi'),1);draw()},
+setup(){S.sheet={k:'setup'};draw();$('sheet').querySelector('[data-a=brand][aria-pressed=true]').focus({preventScroll:true})},brand(b){S.brand=b;draw()},
+test(){S.sheet=null;S.lk=true;S.locked=true;go('ls')},unlockcap(){S.locked=false;go('cap')},unlock(){S.locked=false;go(S.scr==='cap'?'task':'home')},
+move(w){const id=S.sheet.id;if(w==='later')return A.date(id);S.sheet=null;moveTo(id,w);draw()},
+del(){snap();const id=S.sheet.id,gone=rep(find(id));S.sheet=null;S.items=S.items.filter(i=>i.id!==id);toast(gone?T('Dilangkau. Ia keluar semula nanti'):T('Dibuang'),1);draw()},
+line(k,b){const L=b.dataset.src==='rec'?S.rec.lines:find(S.sheet.id).lines,l=L[k];snap();if(find(l.tid)){S.items=S.items.filter(i=>i.id!==l.tid);l.tid=null;toast(T('Task dibuang'),1)}else{l.tid=add(l.t,'inbox').id;toast(T('Masuk Belum susun'),1)}
+ const src=b.dataset.src,box=b.parentNode,at=[...box.querySelectorAll('.ln')].indexOf(b);b.outerHTML=line(l,k,src);box.querySelectorAll('.ln')[at].focus({preventScroll:true})},
+start(){S.rec={n:0,s:0,i:0,w:0,wait:5,part:'',talk:false,lines:[]};draw()},
+stop(){const r=S.rec;if(r.part)r.lines.push({t:r.part});S.rec=null;const i=add('Meeting '+full(S.day),'note',{lines:r.lines,s:r.s,at:clock()});S.scr='note';S.q='';S.sheet={k:'item',id:i.id};opener=`[data-a="open"][data-v="${i.id}"]`;draw('edit');toast(T('Transcript masuk Nota'))},
+lock(){go('lock')},
+carry(v){moveTo(+v,'tomorrow');draw()},drop(v){snap();S.items=S.items.filter(i=>i.id!==+v);toast(T('Dilepaskan'),1);draw()},
+carryall(){const L=list('today').filter(i=>!i.done);L.forEach((i,k)=>{const u=undo;moveTo(i.id,'tomorrow');if(k)undo=u});toast(T('Semua masuk Esok'),1);draw()},
+undo(){[S.items,S.reps]=JSON.parse(undo);$('toast').hidden=true;draw()},
+backup(){Promise.resolve().then(()=>navigator.clipboard.writeText(JSON.stringify({items:S.items,ulang:S.reps},null,1))).then(()=>toast(T('Backup disalin')),()=>toast(T('Browser ni sekat salinan')))}
+};
+view.addEventListener('click',e=>{if(moved){moved=false;return}if(e.target.id==='sheet')return closeSheet();const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
+view.addEventListener('input',e=>{const t=e.target;if(t.id==='write'){stopVoice();draft(t.value)}else if(t.id==='find'){S.q=t.value;$('found').innerHTML=notes()}else if(t.id==='edit'){if(S.sheet.k==='rep')S.sheet.t=t.value;else if(t.value.trim())find(S.sheet.id).t=t.value}else if(t.id==='when'){S.sheet.v=t.value;$('whn').textContent=whenT()}else if(t.id==='dom'){S.sheet.dom=+t.value;$('rn').textContent=repT()}else if(t.id==='lk'||t.id==='lkTodo'){S[t.id]=t.checked;draw(t.id)}else if(t.id==='remind'&&t.value)S.remind=t.value});
+view.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet)closeSheet()});
+
+let py=null;
+scr.addEventListener('pointerdown',e=>{py=e.target.id==='pull'?e.clientY:null});
+addEventListener('pointerup',e=>{if(py!==null&&e.clientY-py>40&&S.scr==='ls'){moved=true;setTimeout(()=>moved=false);go('qs')}py=null});
+addEventListener('pointercancel',()=>py=null);
+let g=null;
+scr.addEventListener('pointerdown',e=>{moved=false;const r=e.target.closest('.row');g=r&&S.tab==='today'?{r,x:e.clientX,id:+r.dataset.id,dx:0}:null});
+addEventListener('pointermove',e=>{if(!g)return;g.dx=Math.max(0,e.clientX-g.x);if(g.dx>8){moved=true;g.r.parentNode.classList.add('sw');g.r.style.transform=`translateX(${g.dx}px)`}});
+const drop=e=>{if(!g)return;const {r,dx,id}=g;g=null;r.style.transform='';r.parentNode.classList.remove('sw');if(e.type==='pointerup'&&dx>90){moveTo(id,'tomorrow');draw()}setTimeout(()=>moved=false)};
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+
+$('scenes').addEventListener('click',e=>{const b=e.target.closest('[data-scene]');if(!b)return;const s=b.dataset.scene;leave();S.sheet=null;S.scene=s;S.locked=s==='shower';
+ if(s==='morning')newDay();
+ S.scr={shower:'ls',morning:'home',meeting:'meet',night:'night'}[s];$('toast').hidden=true;draw();$('scenes').querySelector(`[data-scene="${s}"]`).focus({preventScroll:true})});
+$('reset').addEventListener('click',()=>{stopVoice();S={...seed(),lang:S.lang};ensure();$('toast').hidden=true;draw()});
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S}));
+const boot=d=>{if(d?.S?.items)S={...seed(),...d.S};if(S.tab==='rep')S.tab='later';ensure();draw()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

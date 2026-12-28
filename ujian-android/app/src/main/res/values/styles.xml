@@ -1,0 +1,8 @@
+<resources>
+    <style name="Wap" parent="android:Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:colorBackground">#D9E6E0</item>
+        <item name="android:colorAccent">#0E3631</item>
+        <item name="android:statusBarColor">#0E3631</item>
+    </style>
+</resources>

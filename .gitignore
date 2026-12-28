@@ -1,0 +1,16 @@
+# hasil binaan dan fail mesin
+build/
+.gradle/
+.kotlin/
+local.properties
+*.apk
+.revyl/
+.impeccable/
+# kunci app tak boleh masuk repo
+*.jks
+*.keystore
+kunci.properties
+# rakaman peribadi dan hasil ujian transcript
+ujian-transcript/audio/
+ujian-transcript/hasil/
+ujian-transcript/model/
