@@ -152,21 +152,7 @@ private fun Wap(stor: Stor, hariIni: LocalDate, bukaBaru: Int, ke: Int?, dahKe: 
                 // di Tangkap, mesej duduk bawah tajuk supaya tak menutup mana-mana butang
                 toast?.let { Pesanan(it, if (skrin == 0) Modifier.align(Alignment.TopCenter).padding(top = 58.dp) else Modifier.align(Alignment.BottomCenter)) { toast = null } }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), Arrangement.spacedBy(2.dp)) {
-                val menu = listOf(R.drawable.ic_tangkap to t("Tangkap", "Capture"), R.drawable.ic_todo to "To-do", R.drawable.ic_nota to t("Nota", "Notes"), R.drawable.ic_mic to "Meeting")
-                menu.forEachIndexed { i, (ikon, nama) ->
-                    val ini = i == skrin
-                    val warna = if (ini) c.onSurface else c.onSurfaceVariant
-                    Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (ini) c.surface else Color.Transparent)
-                            .selectable(ini, role = Role.Tab) { if (i != 0) fokus.clearFocus(); skrin = i; lihatSiap = false }.padding(vertical = 7.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Icon(painterResource(ikon), null, Modifier.size(24.dp), warna)
-                        Text(nama, style = MaterialTheme.typography.labelMedium, color = warna)
-                    }
-                }
-            }
+            Bar(skrin) { if (it != 0) fokus.clearFocus(); skrin = it; lihatSiap = false }
         }
     }
     semua?.find { it.id == dibuka }?.let { SheetItem(it, hariIni, stor, { m -> toast = m }, { i -> dibuka = null; bukaUlangan(null, i) }) { dibuka = null } }
@@ -175,6 +161,27 @@ private fun Wap(stor: Stor, hariIni: LocalDate, bukaBaru: Int, ke: Int?, dahKe: 
     if (tetapan) SheetTetapan(stor) { tetapan = false }
     var tanya by remember { mutableStateOf(!stor.dahTanya) }
     if (tanya) SheetTanyaKad(stor) { tanya = false }
+}
+
+/** Bar bawah, dikongsi dengan Tangkap yang dibuka dari notification. */
+@Composable
+fun Bar(skrin: Int, pilih: (Int) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), Arrangement.spacedBy(2.dp)) {
+        val menu = listOf(R.drawable.ic_tangkap to t("Tangkap", "Capture"), R.drawable.ic_todo to "To-do", R.drawable.ic_nota to t("Nota", "Notes"), R.drawable.ic_mic to "Meeting")
+        menu.forEachIndexed { i, (ikon, nama) ->
+            val ini = i == skrin
+            val warna = if (ini) c.onSurface else c.onSurfaceVariant
+            Column(
+                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (ini) c.surface else Color.Transparent)
+                    .selectable(ini, role = Role.Tab) { pilih(i) }.padding(vertical = 7.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Icon(painterResource(ikon), null, Modifier.size(24.dp), warna)
+                Text(nama, style = MaterialTheme.typography.labelMedium, color = warna)
+            }
+        }
+    }
 }
 
 @Composable

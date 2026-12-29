@@ -90,6 +90,8 @@ The design notes, in Malay, are in [`docs/wap-design.md`](docs/wap-design.md).
 
 <br>
 
+**0.9** The Capture page you open from the notification now has the bottom bar, so you can go straight to your to-dos.
+
 **0.8** The bulb moves into the app: it keeps empty pages company, shows how much of today is done, and winks when you tick something. Icons replace the underlined links.
 
 **0.7** A new lock screen card: the bulb has three faces that follow today's to-dos, with Write and Speak buttons.

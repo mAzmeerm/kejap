@@ -49,7 +49,7 @@ Ikut [prototype](../prototype/index.html): Tangkap, To-do (Hari ini, Esok, Nanti
 4. To-do berulang tak bertindih dalam Hari ini. Kalau tertinggal tiga Selasa, ia tetap satu, bukan tiga. Ulangan harian boleh ada satu untuk hari ini dan satu untuk esok.
 5. Ulangan 31 hari bulan guna hari terakhir untuk bulan yang pendek.
 6. Buang dan lepaskan boleh di-undo. To-do yang siap hilang dari senarai bila hari bertukar, tapi kekal dalam **Dah siap** dan boleh dikembalikan.
-7. Atas lock screen, cuma idea yang sedang ditulis kelihatan. To-do hari ini hanya keluar kalau kau hidupkan. Nota tak pernah keluar. Kalau dibuka semasa phone berkunci, Tangkap bermula kosong supaya draf kau tak dibaca orang.
+7. Atas lock screen, cuma idea yang sedang ditulis kelihatan. To-do hari ini hanya keluar kalau kau hidupkan. Nota tak pernah keluar. Kalau dibuka semasa phone berkunci, Tangkap bermula kosong supaya draf kau tak dibaca orang. Bar bawah tetap ada, tapi halaman lain minta unlock dulu.
 8. Whiteboard ialah nota. Setiap garisan disimpan sebaik jari diangkat, dan yang kosong tak disimpan. Bila whiteboard dibuang, garisannya dibersihkan masa app dibuka semula, supaya Undo berfungsi.
 
 ## Teknikal
